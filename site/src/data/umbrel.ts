@@ -1,8 +1,9 @@
 /**
  * Buzz on Umbrel: the walkthrough's steps for each way members reach the community. The words follow the setup
  * page Buzz Relay ships (umbrel/setup-page/setup.py, page 1.1.0, on the umbrel branch), and every picture is a
- * screenshot: Umbrel's own screens from umbrelOS 2.0.1 with Buzz Relay 0.3.0 from its App Store, and the setup page
- * from its preview (tests/umbrel/local/preview.py) with sample addresses and a sample public ID.
+ * screenshot: Umbrel's own screens from umbrelOS 2.0.1 with Buzz Relay 0.3.0 from its App Store, the setup page
+ * from its preview (tests/umbrel/local/preview.py) with sample addresses and a sample public ID, and Cloudflare's and
+ * Tailscale's own pages from a real setup on 2026-12-01, with the domain, email and profile picture swapped for samples.
  */
 
 export type Mode = "domain" | "funnel" | "private";
@@ -110,10 +111,32 @@ const CONNECT: Record<Mode, Step[]> = {
     {
       part: "Connect",
       title: "Sign in to Cloudflare",
-      text: "Choose <b>Sign in to Cloudflare</b>, then sign in or create a free account. When Cloudflare asks which domain to authorize, choose the one your address is under.",
+      text: "Choose <b>Sign in to Cloudflare</b>. Cloudflare opens in a new tab, where you sign in or create a free account.",
       note: "The domain has to be on Cloudflare. Buy one there, or add a domain you own to a free Cloudflare account.",
       img: "domain-dns",
       alt: "The Connect step for buzz.yourteam.com, with a progress bar and the Sign in to Cloudflare button.",
+    },
+    {
+      part: "Connect",
+      title: "Choose your domain",
+      text: "On <b>Authorize Cloudflare Tunnel</b>, Cloudflare lists the domains in your account. Click the one your address is under, <code>yourteam.com</code> in this example.",
+      img: "cf-authorize",
+      alt: "Cloudflare's Authorize Cloudflare Tunnel page, listing the domain yourteam.com in the account.",
+    },
+    {
+      part: "Connect",
+      title: "Authorize the tunnel",
+      text: "Choose <b>Authorize</b>. This lets Buzz Relay create its tunnel and add your address to the domain.",
+      img: "cf-confirm",
+      alt: "Cloudflare's dialog Authorize Tunnel for yourteam.com, with the Authorize button.",
+    },
+    {
+      part: "Connect",
+      title: "Go back to the setup page",
+      text: "Cloudflare says it installed a certificate for the tunnel. Close the tab and go back to the setup page, which carries on by itself.",
+      note: "If Cloudflare saves a file named <code>cert.pem</code> instead, upload it on the setup page under <b>Cloudflare saved a file named cert.pem instead?</b>",
+      img: "cf-success",
+      alt: "Cloudflare's Success message, saying cloudflared has installed a certificate allowing your origin to create a Tunnel on this zone.",
     },
     {
       part: "Connect",
@@ -127,7 +150,7 @@ const CONNECT: Record<Mode, Step[]> = {
       part: "Connect",
       title: "Your community is live",
       text: `The page says when your community is live, at ${DOMAIN} in this example. Members join from anywhere with your invite link.`,
-      note: "Right after setup, your own home network can take up to 30 minutes to find the new name. Members on other networks can join right away.",
+      note: "Right after setup, your own home network can take up to 30 minutes to find the new name. Members on other networks can join right away. You can then delete the sign-in's token in Cloudflare, under <b>My Profile</b>, <b>API Tokens</b>, since the tunnel doesn't need it.",
       img: "domain-live",
       alt: "The live page for your own domain, with the address buzz.yourteam.com and Everything works.",
     },
@@ -136,15 +159,30 @@ const CONNECT: Record<Mode, Step[]> = {
     {
       part: "Connect",
       title: "Sign in to Tailscale",
-      text: "Choose <b>Sign in to Tailscale</b>, then sign in or create a free account. Only you need a Tailscale account. Your members don't need one.",
+      text: "Choose <b>Sign in to Tailscale</b>. Only you need a Tailscale account, and a free one is enough. Your members don't need one.",
       img: "funnel-login",
       alt: "The Connect through Tailscale step, with a progress bar and the Sign in to Tailscale button.",
     },
     {
       part: "Connect",
+      title: "Log in to Tailscale",
+      text: "Tailscale opens in a new tab. Sign in with your email, Google, Microsoft, GitHub, Apple or a passkey, or create an account there.",
+      img: "ts-signin",
+      alt: "Tailscale's sign-in page, with email, Google, Microsoft, GitHub, Apple and passkey options.",
+    },
+    {
+      part: "Connect",
+      title: "Go back to the setup page",
+      text: "Tailscale says your device <b>buzz</b> is logged in to your tailnet, your Tailscale network. Close the tab and go back to the setup page.",
+      note: "If your Tailscale network requires approving new devices, the setup page asks you to approve <b>buzz</b> in Tailscale's admin console.",
+      img: "ts-success",
+      alt: "Tailscale's Login successful page, saying the device buzz is logged in to the you@example.com tailnet.",
+    },
+    {
+      part: "Connect",
       title: "Allow Funnel",
-      text: "The first time, Tailscale asks you to allow Funnel and HTTPS certificates for this machine. Choose <b>Allow it in Tailscale</b> and approve it there.",
-      note: "Funnel is the Tailscale feature that makes the address reachable from the internet.",
+      text: "If your Tailscale network hasn't allowed Funnel and HTTPS certificates yet, the setup page asks you to. Choose <b>Allow it in Tailscale</b> and approve it there.",
+      note: "Funnel is the Tailscale feature that makes the address reachable from the internet. If you allowed it before, the page skips this step.",
       img: "funnel-consent",
       alt: "The Connect through Tailscale step, asking you to allow Funnel and HTTPS certificates, with the Allow it in Tailscale button.",
     },
@@ -160,14 +198,30 @@ const CONNECT: Record<Mode, Step[]> = {
     {
       part: "Connect",
       title: "Sign in to Tailscale",
-      text: "Choose <b>Sign in to Tailscale</b>, then sign in or create an account. Buzz Relay joins your Tailscale network as a machine named <b>buzz</b>.",
+      text: "Choose <b>Sign in to Tailscale</b>. Buzz Relay joins your Tailscale network as a machine named <b>buzz</b>.",
       img: "private-login",
       alt: "The Connect your private network step, with a progress bar and the Sign in to Tailscale button.",
     },
     {
       part: "Connect",
+      title: "Log in to Tailscale",
+      text: "Tailscale opens in a new tab. Sign in with your email, Google, Microsoft, GitHub, Apple or a passkey, or create an account there.",
+      img: "ts-signin",
+      alt: "Tailscale's sign-in page, with email, Google, Microsoft, GitHub, Apple and passkey options.",
+    },
+    {
+      part: "Connect",
+      title: "Go back to the setup page",
+      text: "Tailscale says your device <b>buzz</b> is logged in to your tailnet, your Tailscale network. Close the tab and go back to the setup page.",
+      note: "If your Tailscale network requires approving new devices, the setup page asks you to approve <b>buzz</b> in Tailscale's admin console.",
+      img: "ts-success",
+      alt: "Tailscale's Login successful page, saying the device buzz is logged in to the you@example.com tailnet.",
+    },
+    {
+      part: "Connect",
       title: "Allow HTTPS certificates",
-      text: "The first time, Tailscale asks you to allow HTTPS certificates for this machine. Choose <b>Allow it in Tailscale</b> and approve it there.",
+      text: "If your Tailscale network hasn't allowed HTTPS certificates yet, the setup page asks you to. Choose <b>Allow it in Tailscale</b> and approve it there.",
+      note: "If you allowed them before, the page skips this step.",
       img: "private-consent",
       alt: "The Connect your private network step, asking you to allow HTTPS certificates, with the Allow it in Tailscale button.",
     },

@@ -1,4 +1,16 @@
 {
+ "cf-authorize": [
+  1012,
+  287
+ ],
+ "cf-confirm": [
+  651,
+  189
+ ],
+ "cf-success": [
+  653,
+  189
+ ],
  "create": [
   700,
   271
@@ -122,6 +134,14 @@
  "signin": [
   700,
   576
+ ],
+ "ts-signin": [
+  460,
+  625
+ ],
+ "ts-success": [
+  490,
+  330
  ],
  "umbrel-install": [
   900,

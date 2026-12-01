@@ -16,9 +16,14 @@ doesn't cover Umbrel: the app's setup page does that work.
 Every picture is a screenshot. Umbrel's screens come from a throwaway umbrelOS 2.0.1 with Buzz Relay 0.3.0 from the
 App Store, with the app's password blurred in the page before the screenshot and no shot of the home screen, which
 shows the account's name. The setup page's come from its preview with sample addresses (`buzz.yourteam.com`,
-`buzz.tail1234.ts.net`) and a random sample public ID. `site/build/umbrel-shots/` takes them again. The own-domain
-steps say that the owner's home network can take up to 30 minutes to find a new name, an open bug with a fix planned
-for the setup page's next version. A hidden section waits for the setup video.
+`buzz.tail1234.ts.net`) and a random sample public ID. `site/build/umbrel-shots/` takes them again. At the owner's
+request, the walkthrough also shows Cloudflare's and Tailscale's own pages (choosing the domain, Authorize, the
+success page, Tailscale's sign-in and Login successful), taken in a real setup on the throwaway Umbrel with the
+owner signed in, the domain and email swapped for samples before the screenshot and the profile picture covered.
+The test tunnel, DNS record, API token and Tailscale machine were deleted afterwards. Tailscale's Allow Funnel page
+isn't shown: the owner's tailnet had already allowed Funnel, so Tailscale skipped it. The own-domain steps say that
+the owner's home network can take up to 30 minutes to find a new name, an open bug with a fix planned for the setup
+page's next version. A hidden section waits for the setup video.
 
 ## The public domain moves (2026-11-11)
 

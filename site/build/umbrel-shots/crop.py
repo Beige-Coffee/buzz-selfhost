@@ -52,5 +52,7 @@ for m in ('funnel', 'private', 'domain'):
 st = B['domain-moderation']['settings'][0]
 crop('cap/domain-moderation.png', (X0, st['y'] - 28, X1, bottom(st, 30)), 'domain-moderation')
 
-# each screenshot's size in CSS pixels (the files are 2x), read by src/scenes/umbrelwalk.ts
-json.dump(dict(sorted(SIZES.items())), open(f'{OUT}/sizes.json', 'w'), indent=1)
+# each screenshot's size in CSS pixels (these files are 2x), read by src/scenes/umbrelwalk.ts. The entries for the
+# screens taken by hand (cf-*, ts-*: see README.md) stay as they are.
+old = json.load(open(f'{OUT}/sizes.json')) if os.path.exists(f'{OUT}/sizes.json') else {}
+json.dump(dict(sorted({**old, **SIZES}.items())), open(f'{OUT}/sizes.json', 'w'), indent=1)

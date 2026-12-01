@@ -84,6 +84,8 @@ export function mountUmbrelWalk(host: HTMLElement): void {
     img.onload = () => shot.classList.remove("swap");
     img.width = w;
     img.height = h;
+    // never larger than the page it shows, so a small dialog keeps its own size
+    img.style.maxWidth = `min(100%, ${w}px)`;
     img.alt = s.alt;
     img.src = url(s.img);
     $<HTMLAnchorElement>(".uw-zoom").href = url(s.img);

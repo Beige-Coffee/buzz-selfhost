@@ -9,6 +9,11 @@ The walkthrough on `/umbrel/` shows real screens only, in `site/src/assets/umbre
   mocked states, the sample addresses `buzz.yourteam.com` and `buzz.tail1234.ts.net`, and a random sample public
   ID in `sample-npub.txt`. The private network's device check is answered in the browser, as a device on the
   tailnet sees it.
+- **Cloudflare's and Tailscale's own pages** (`cf-*.webp`, `ts-*.webp`): taken by hand on 2026-12-01 during a real
+  setup on the throwaway Umbrel, in a signed-in browser, with the domain, email and tailnet swapped for samples in the
+  page before the screenshot and the profile picture covered. Tailscale's sign-in page is from a browser with no
+  account. The test tunnel, its DNS record, the sign-in's API token and the test machine were deleted afterwards.
+  The scripts here don't retake these, and `crop.py` keeps their entries in `sizes.json`.
 
 To take them again, for example when the setup page changes:
 

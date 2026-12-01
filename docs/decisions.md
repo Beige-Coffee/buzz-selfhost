@@ -11,7 +11,10 @@ asked for a walkthrough on the site: what Buzz is, why self-host it, what Umbrel
 ways members reach the community side by side with their trade-offs, and a click-through for each, with private data
 blurred. It's a page of its own, `/umbrel/`, so it can be linked from Umbrel's listing, the video and posts, and the
 guide's own page stays about the skill. Its words follow the setup page Buzz Relay ships (page 1.1.0). The skill
-doesn't cover Umbrel: the app's setup page does that work.
+doesn't cover Umbrel: the app's setup page does that work. After a first look, the owner cut what Buzz is, why
+self-host it and the answers at the end, kept what Umbrel is and why it's easy there as one short band so the page
+gets to the options sooner, and dropped Keep in mind from the option cards. Moderation stays, explained in a
+tooltip.
 
 Every picture is a screenshot. Umbrel's screens come from a throwaway umbrelOS 2.0.1 with Buzz Relay 0.3.0 from the
 App Store, with the app's password blurred in the page before the screenshot and no shot of the home screen, which

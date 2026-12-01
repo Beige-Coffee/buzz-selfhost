@@ -55,38 +55,19 @@
     <figure class="um-player"></figure>
   </section>
 
-  <section class="block reveal um-about" id="about">
-    <div class="um-two">
-      <div>
-        <h2 class="um-h">What is Buzz?</h2>
-        <p>Buzz is an open-source workspace for people and their agents, from Block. Your team talks in channels and direct messages, and AI agents work in the same channels. Members use the Buzz app on their computers and phones.</p>
-        <p>Every Buzz community runs on a relay. The relay is the server that checks that each sender is a member, stores the messages and files, and delivers them. Buzz Relay runs that server on your Umbrel.</p>
-      </div>
-      <div>
-        <h2 class="um-h">Why host it yourself?</h2>
-        <ul class="um-points">
-          <li><b>Your data stays home.</b> Messages, files and the member list stay on your Umbrel.</li>
-          <li><b>Independent of Block.</b> Your community runs on your own relay, so it keeps running without Block.</li>
-          <li><b>No lock-in.</b> Your data sits in your own database, and the code is open source.</li>
-          <li><b>Your rules.</b> You choose the membership and the access rules.</li>
-        </ul>
-        <p class="um-small">Block also runs communities for you on Builderlab, its hosted service. There, your messages and files live on Block's servers.</p>
-      </div>
-    </div>
-    <div class="um-two">
+  <section class="block reveal um-about" id="about" aria-label="Umbrel">
+    <div class="um-band">
       <div>
         <h2 class="um-h">What is Umbrel?</h2>
-        <p>Umbrel is a home server. Its operating system, umbrelOS, comes ready on Umbrel's own Umbrel Home and Umbrel Pro. You can also install it for free on an Intel or AMD computer, a Raspberry Pi 5 or a virtual machine.</p>
-        <p>Its App Store has more than 300 self-hosted apps, and each one installs with one click. Learn more at <a href="https://umbrel.com">umbrel.com</a>.</p>
+        <p><a href="https://umbrel.com">Umbrel</a> is a home server with an App Store of more than 300 self-hosted apps, each installed with one click. Its operating system, umbrelOS, comes on Umbrel's own hardware and installs for free on an Intel or AMD computer, a Raspberry Pi 5 or a virtual machine.</p>
       </div>
       <div>
         <h2 class="um-h">Why it's easy on Umbrel</h2>
-        <p class="um-lead">On a server, you or your agent install Docker and Buzz, point a domain at the server and open ports 80 and 443. On Umbrel, Buzz Relay and its setup page handle those steps.</p>
         <ul class="um-points">
-          <li><b>One install.</b> Installing Buzz Relay sets up the relay with its database and file storage.</li>
-          <li><b>A setup page that guides you.</b> You paste your public ID from Buzz and pick how members reach your community. The page connects the address and checks that it works.</li>
-          <li><b>No router changes.</b> Members reach your Umbrel through Tailscale or a Cloudflare Tunnel, so you don't open ports on your router.</li>
-          <li><b>Settings in one place.</b> You can change the owner, phone notifications, moderation or the address later, on the same page.</li>
+          <li><b>One install.</b> Buzz Relay sets up the relay with its database and file storage.</li>
+          <li><b>A guided setup.</b> Its setup page connects your address and checks that it works.</li>
+          <li><b>No router changes.</b> Members reach your Umbrel through Tailscale or a Cloudflare Tunnel.</li>
+          <li><b>Settings in one place.</b> You change the owner, notifications, moderation or the address on the same page.</li>
         </ul>
       </div>
     </div>
@@ -106,8 +87,7 @@
           <div><dt>You need</dt><dd>A domain on a free Cloudflare account. A domain costs about 10 US dollars a year.</dd></div>
           <div><dt>Members need</dt><dd>The Buzz app and your invite link.</dd></div>
           <div><dt>How it connects</dt><dd>The app sets up a Cloudflare Tunnel, so you don't open ports on your router.</dd></div>
-          <div><dt>Keep in mind</dt><dd>Cloudflare handles HTTPS, so it can see the traffic it carries. Uploads are limited to 100 MB.</dd></div>
-          <div><dt>Moderation</dt><dd>You can turn it on in Settings.</dd></div>
+          <div><dt>Moderation<span class="um-qw"><button type="button" class="um-q" aria-label="What's moderation?" aria-expanded="false" aria-controls="um-mod-1">?</button><span class="um-tip" role="tooltip" id="um-mod-1"><b>Moderation</b>Review reports, ban or time out members, and delete messages, in Buzz on a computer. You turn it on in the setup page's Settings. While it's on, you and the staff you add can open any message stored on your Umbrel by its ID, even in private channels and direct messages.</span></span></dt><dd>You can turn it on in Settings.</dd></div>
         </dl>
         <a class="um-go" href="#own-domain">See the steps<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
@@ -119,8 +99,7 @@
           <div><dt>You need</dt><dd>A free Tailscale account.</dd></div>
           <div><dt>Members need</dt><dd>The Buzz app and your invite link. They don't need Tailscale.</dd></div>
           <div><dt>How it connects</dt><dd>Tailscale Funnel makes the address reachable from the internet, so you don't open ports on your router.</dd></div>
-          <div><dt>Keep in mind</dt><dd>The address belongs to your Tailscale account. Moving to your own domain later starts a new, empty community.</dd></div>
-          <div><dt>Moderation</dt><dd>It needs your own domain for now.</dd></div>
+          <div><dt>Moderation<span class="um-qw"><button type="button" class="um-q" aria-label="What's moderation?" aria-expanded="false" aria-controls="um-mod-2">?</button><span class="um-tip" role="tooltip" id="um-mod-2"><b>Moderation</b>Review reports, ban or time out members, and delete messages, in Buzz on a computer. You turn it on in the setup page's Settings. While it's on, you and the staff you add can open any message stored on your Umbrel by its ID, even in private channels and direct messages.</span></span></dt><dd>It needs your own domain for now.</dd></div>
         </dl>
         <a class="um-go" href="#free-tailscale-address">See the steps<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
@@ -132,8 +111,7 @@
           <div><dt>You need</dt><dd>A Tailscale account.</dd></div>
           <div><dt>Members need</dt><dd>Tailscale on every device, phones included, access to your Tailscale network, and your invite link.</dd></div>
           <div><dt>How it connects</dt><dd>Tailscale serves the address to devices on your Tailscale network only.</dd></div>
-          <div><dt>Keep in mind</dt><dd>An iPhone runs one VPN at a time, so a member who uses another VPN has to switch to Tailscale.</dd></div>
-          <div><dt>Moderation</dt><dd>It needs your own domain for now.</dd></div>
+          <div><dt>Moderation<span class="um-qw"><button type="button" class="um-q" aria-label="What's moderation?" aria-expanded="false" aria-controls="um-mod-3">?</button><span class="um-tip" role="tooltip" id="um-mod-3"><b>Moderation</b>Review reports, ban or time out members, and delete messages, in Buzz on a computer. You turn it on in the setup page's Settings. While it's on, you and the staff you add can open any message stored on your Umbrel by its ID, even in private channels and direct messages.</span></span></dt><dd>It needs your own domain for now.</dd></div>
         </dl>
         <a class="um-go" href="#private-tailscale-network">See the steps<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
@@ -148,39 +126,6 @@
       <p class="um-before">Before you start, you need an Umbrel and <a href="https://buzz.xyz">Buzz</a> on your computer, set up with the identity that will own the community.</p>
     </div>
     <div class="wide" data-widget="umbrelwalk"><noscript><p>This walkthrough needs JavaScript. Buzz Relay's setup page shows the same steps once you open the app on your Umbrel.</p></noscript></div>
-  </section>
-
-  <section class="block reveal" id="more">
-    <div class="text">
-      <h2>Good to know</h2>
-    </div>
-    <div class="wide um-faq">
-      <details>
-        <summary>No Buzz identity yet?</summary>
-        <p>Install Buzz on your computer from <a href="https://buzz.xyz">buzz.xyz</a>. Buzz makes a key for you when you sign in with a Builderlab account, Block's, and Builderlab keeps a backup of your key that Block can decrypt. To keep your key to yourself, make one with an open-source tool like <a href="https://github.com/fiatjaf/nak">nak</a> instead. The setup page's <b>No Buzz identity yet?</b> fold explains both.</p>
-      </details>
-      <details>
-        <summary>Is it safe to let anyone join?</summary>
-        <p>Treat a community anyone can join as public. Anyone who joins, and any agent they bring, can read every channel that isn't private, including its full history. Keep private work, personal details and passwords out.</p>
-        <p>Agents read channel history to do their work, so a stranger can post text meant to trick them. This is called prompt injection. Run agents on a separate computer with nothing private on it, and don't connect them to your email, drives or code. <a href="../#security">More on security</a></p>
-      </details>
-      <details>
-        <summary>Who sees what when phones get notifications?</summary>
-        <p>Phone notifications are on by default. iPhones get them for direct messages and mentions, through Block's push service, and Android phones don't get them yet. Message text, senders and channels never leave your Umbrel. Block's service sees your Umbrel's internet address, and which phones it wakes and when. Apple sees when a phone is woken. You can turn notifications off in the setup page's Settings.</p>
-      </details>
-      <details>
-        <summary>What if I lose my key?</summary>
-        <p>Open the setup page and use <b>Change the owner</b> in Settings with a new public ID. The community and its address stay the same, and the old owner becomes an admin, which you can change in Buzz.</p>
-      </details>
-      <details>
-        <summary>What happens if I uninstall it?</summary>
-        <p>Uninstalling deletes the community from your Umbrel. Its tunnel and name stay in your Cloudflare account, or the buzz machine stays in Tailscale, so remove them there before you install the app again.</p>
-      </details>
-      <details>
-        <summary>Where can I get help?</summary>
-        <p>Ask in #self-hosting, a channel in the buzz community that Block hosts on Buzz. <a href="../#community">The full guide has the invite.</a> You can also <a href="https://github.com/Beige-Coffee/buzz-selfhost/issues/new">report a problem on GitHub</a>.</p>
-      </details>
-    </div>
   </section>
 
 </main>

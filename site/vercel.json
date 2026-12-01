@@ -1,0 +1,3 @@
+{
+  "redirects": [{ "source": "/umbrel", "destination": "/umbrel/", "permanent": true }]
+}

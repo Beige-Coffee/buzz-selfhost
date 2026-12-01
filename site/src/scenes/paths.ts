@@ -119,7 +119,8 @@ export function mountPaths(host: HTMLElement): void {
         </div>`,
       ).join("")}
     </div>
-    <p class="pa-local"><button type="button" class="pa-local-go" data-local aria-pressed="false">Try a local test first</button> on this computer, with your agent: it's free, and only you can reach it. A server starts a new community; you can reuse your identity.</p>`;
+    <p class="pa-local"><button type="button" class="pa-local-go" data-local aria-pressed="false">Try a local test first</button> on this computer, with your agent: it's free, and only you can reach it. A server starts a new community; you can reuse your identity.</p>
+    <p class="pa-local pa-umbrel"><a class="pa-local-go" href="umbrel/">Have an Umbrel?</a> Install Buzz Relay from Umbrel's App Store, and its setup page walks you through the rest. You don't need an agent or a terminal.</p>`;
 
   // Each card keeps its own switch, so a private VPS and a public machine can sit side by side.
   // The picked card's switch is the page's choice. Your hardware starts private, as decisions.md's

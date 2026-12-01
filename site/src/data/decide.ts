@@ -84,7 +84,7 @@ export const QUESTIONS: Question[] = [
       {
         id: "other",
         label: "Something else",
-        hint: "Such as a Raspberry Pi, a NAS's own apps or an app platform. You'll see the closest setup.",
+        hint: "Such as an Umbrel, a Raspberry Pi, a NAS's own apps or an app platform. You'll see the closest setup.",
         when: "Pick this if none of these fits.",
       },
     ],
@@ -190,7 +190,7 @@ export const SETUPS: Record<Track, Setup> = {
 };
 
 /** "Something else": what the guide leaves out, shown above the closest setup. */
-export const NOT_COVERED = `This guide doesn't cover ARM machines such as a Raspberry Pi, a NAS's own apps, a Mac or Windows computer as the server, or app platforms such as Fly.io or Render. It also leaves out managed Postgres, Redis or S3, VPNs other than Tailscale, more than one relay, and moving a community from Builderlab ${issue(6803)}.`;
+export const NOT_COVERED = `Running Umbrel? <a href="umbrel/">Install Buzz Relay from Umbrel's App Store</a> instead. Otherwise, this guide doesn't cover ARM machines such as a Raspberry Pi, a NAS's own apps, a Mac or Windows computer as the server, or app platforms such as Fly.io or Render. It also leaves out managed Postgres, Redis or S3, VPNs other than Tailscale, more than one relay, and moving a community from Builderlab ${issue(6803)}.`;
 
 /**
  * Block's servers: what Block's own pages say (buzz.xyz/support, read 2026-11-24). Hosted communities

@@ -1,0 +1,138 @@
+{
+ "create": [
+  700,
+  271
+ ],
+ "domain-dns": [
+  700,
+  756
+ ],
+ "domain-invite": [
+  680,
+  561
+ ],
+ "domain-join": [
+  680,
+  700
+ ],
+ "domain-live": [
+  700,
+  355
+ ],
+ "domain-moderation": [
+  700,
+  927
+ ],
+ "domain-phone": [
+  680,
+  642
+ ],
+ "domain-safe": [
+  680,
+  724
+ ],
+ "domain-settings": [
+  700,
+  348
+ ],
+ "domain-working": [
+  700,
+  580
+ ],
+ "funnel-consent": [
+  700,
+  502
+ ],
+ "funnel-invite": [
+  680,
+  561
+ ],
+ "funnel-join": [
+  680,
+  700
+ ],
+ "funnel-live": [
+  700,
+  383
+ ],
+ "funnel-login": [
+  700,
+  502
+ ],
+ "funnel-phone": [
+  680,
+  642
+ ],
+ "funnel-safe": [
+  680,
+  724
+ ],
+ "funnel-settings": [
+  700,
+  348
+ ],
+ "option-domain": [
+  650,
+  527
+ ],
+ "option-funnel": [
+  650,
+  423
+ ],
+ "option-private": [
+  650,
+  351
+ ],
+ "owner": [
+  700,
+  396
+ ],
+ "private-consent": [
+  700,
+  481
+ ],
+ "private-invite": [
+  680,
+  841
+ ],
+ "private-join": [
+  680,
+  700
+ ],
+ "private-live": [
+  700,
+  383
+ ],
+ "private-login": [
+  700,
+  481
+ ],
+ "private-phone": [
+  680,
+  667
+ ],
+ "private-safe": [
+  680,
+  698
+ ],
+ "private-settings": [
+  700,
+  348
+ ],
+ "signin": [
+  700,
+  576
+ ],
+ "umbrel-install": [
+  900,
+  310
+ ],
+ "umbrel-password": [
+  560,
+  330
+ ],
+ "umbrel-search": [
+  900,
+  270
+ ]
+}

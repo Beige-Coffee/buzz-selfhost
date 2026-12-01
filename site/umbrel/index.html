@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host Buzz on Umbrel · Run Your Own Buzz</title>
+  <meta name="description" content="Install Buzz Relay from Umbrel's App Store and host your own Buzz community. A walkthrough with real screenshots for each way members can reach it.">
+  <link rel="canonical" href="https://self-host.buzz/umbrel/">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <!-- Link preview rendered from build/og-umbrel.html at 1200 by 630. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Run your own Buzz">
+  <meta property="og:title" content="Host Buzz on your Umbrel">
+  <meta property="og:description" content="Buzz Relay is in Umbrel's App Store. Install it, open it, and its setup page walks you through the rest. A walkthrough with real screenshots for each way members can reach your community.">
+  <meta property="og:url" content="https://self-host.buzz/umbrel/">
+  <meta property="og:image" content="https://self-host.buzz/og-umbrel.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Host Buzz on your Umbrel. Install Buzz Relay from Umbrel's App Store, and a setup page walks you through the rest.">
+  <meta name="twitter:image" content="https://self-host.buzz/og-umbrel.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <script type="module" src="/src/umbrel.ts"></script>
+</head>
+<body class="um">
+
+<p class="notice">A community project. It isn't an official Buzz, Block or Umbrel site.</p>
+<header class="hd">
+  <a class="hd-brand" href="../" aria-label="Run your own Buzz home"><svg viewBox="0 0 466 309" aria-hidden="true"><use href="#bee"/></svg><span>Run your own Buzz</span></a>
+  <span></span>
+  <a class="hd-full" href="../">The full guide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="hd-progress" aria-hidden="true"><i></i></div>
+</header>
+
+<main id="top">
+
+  <section class="hero um-hero">
+    <p class="um-kicker"><span class="um-app"><svg viewBox="0 0 466 309" aria-hidden="true"><use href="#bee"/></svg></span>Buzz Relay, in Umbrel's App Store</p>
+    <h1>Host Buzz on your <mark>Umbrel</mark></h1>
+    <p class="lede">Buzz Relay is in <a href="https://apps.umbrel.com/app/buzz">Umbrel's App Store</a>. Install it, open it, and its setup page walks you through the rest. This guide shows each step for each of the three ways members can reach your community.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#walkthrough">Start the walkthrough<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn ghost" href="#options">Compare the options</a>
+    </div>
+    <p class="um-alt">Not on Umbrel? <a href="../">The full guide</a> sets up Buzz on a VPS, your own hardware or Kubernetes.</p>
+  </section>
+
+  <!--
+    The video of the setup goes here once it's published: put the player inside the figure (a 16:9 iframe or
+    <video controls preload="none" poster="...">) and remove `hidden`. See site/README.md.
+  -->
+  <section class="block um-video" id="video" aria-label="Video of the setup" hidden>
+    <figure class="um-player"></figure>
+  </section>
+
+  <section class="block reveal um-about" id="about">
+    <div class="um-two">
+      <div>
+        <h2 class="um-h">What is Buzz?</h2>
+        <p>Buzz is an open-source workspace for people and their agents, from Block. Your team talks in channels and direct messages, and AI agents work in the same channels. Members use the Buzz app on their computers and phones.</p>
+        <p>Every Buzz community runs on a relay. The relay is the server that checks that each sender is a member, stores the messages and files, and delivers them. Buzz Relay runs that server on your Umbrel.</p>
+      </div>
+      <div>
+        <h2 class="um-h">Why host it yourself?</h2>
+        <ul class="um-points">
+          <li><b>Your data stays home.</b> Messages, files and the member list stay on your Umbrel.</li>
+          <li><b>Independent of Block.</b> Your community runs on your own relay, so it keeps running without Block.</li>
+          <li><b>No lock-in.</b> Your data sits in your own database, and the code is open source.</li>
+          <li><b>Your rules.</b> You choose the membership and the access rules.</li>
+        </ul>
+        <p class="um-small">Block also runs communities for you on Builderlab, its hosted service. There, your messages and files live on Block's servers.</p>
+      </div>
+    </div>
+    <div class="um-two">
+      <div>
+        <h2 class="um-h">What is Umbrel?</h2>
+        <p>Umbrel is a home server. Its operating system, umbrelOS, comes ready on Umbrel's own Umbrel Home and Umbrel Pro. You can also install it for free on an Intel or AMD computer, a Raspberry Pi 5 or a virtual machine.</p>
+        <p>Its App Store has more than 300 self-hosted apps, and each one installs with one click. Learn more at <a href="https://umbrel.com">umbrel.com</a>.</p>
+      </div>
+      <div>
+        <h2 class="um-h">Why it's easy on Umbrel</h2>
+        <p class="um-lead">On a server, you or your agent install Docker and Buzz, point a domain at the server and open ports 80 and 443. On Umbrel, Buzz Relay and its setup page handle those steps.</p>
+        <ul class="um-points">
+          <li><b>One install.</b> Installing Buzz Relay sets up the relay with its database and file storage.</li>
+          <li><b>A setup page that guides you.</b> You paste your public ID from Buzz and pick how members reach your community. The page connects the address and checks that it works.</li>
+          <li><b>No router changes.</b> Members reach your Umbrel through Tailscale or a Cloudflare Tunnel, so you don't open ports on your router.</li>
+          <li><b>Settings in one place.</b> You can change the owner, phone notifications, moderation or the address later, on the same page.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block reveal" id="options">
+    <div class="text">
+      <h2>Pick how members reach it</h2>
+      <p class="sub">Every option keeps your community members-only. Only people you invite, and the agents they bring, can read or post. The options differ in how members' apps reach your Umbrel.</p>
+    </div>
+    <div class="wide um-cards">
+      <article class="um-card">
+        <p class="um-for">Recommended for most communities</p>
+        <h3>Your own domain</h3>
+        <p class="um-line">A name you own, like <code>buzz.yourteam.com</code>. Members join from anywhere with an invite, and the address stays yours, even on another server.</p>
+        <dl>
+          <div><dt>You need</dt><dd>A domain on a free Cloudflare account. A domain costs about 10 US dollars a year.</dd></div>
+          <div><dt>Members need</dt><dd>The Buzz app and your invite link.</dd></div>
+          <div><dt>How it connects</dt><dd>The app sets up a Cloudflare Tunnel, so you don't open ports on your router.</dd></div>
+          <div><dt>Keep in mind</dt><dd>Cloudflare handles HTTPS, so it can see the traffic it carries. Uploads are limited to 100 MB.</dd></div>
+          <div><dt>Moderation</dt><dd>You can turn it on in Settings.</dd></div>
+        </dl>
+        <a class="um-go" href="#own-domain">See the steps<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="um-card">
+        <p class="um-for">Recommended for trying Buzz out</p>
+        <h3>A free Tailscale address</h3>
+        <p class="um-line">The quickest start. Tailscale gives your Umbrel an address like <code>buzz.tail1234.ts.net</code>, and members join from anywhere with an invite.</p>
+        <dl>
+          <div><dt>You need</dt><dd>A free Tailscale account.</dd></div>
+          <div><dt>Members need</dt><dd>The Buzz app and your invite link. They don't need Tailscale.</dd></div>
+          <div><dt>How it connects</dt><dd>Tailscale Funnel makes the address reachable from the internet, so you don't open ports on your router.</dd></div>
+          <div><dt>Keep in mind</dt><dd>The address belongs to your Tailscale account. Moving to your own domain later starts a new, empty community.</dd></div>
+          <div><dt>Moderation</dt><dd>It needs your own domain for now.</dd></div>
+        </dl>
+        <a class="um-go" href="#free-tailscale-address">See the steps<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="um-card">
+        <p class="um-for">Recommended when the server must not be reachable from the internet</p>
+        <h3>A private Tailscale network</h3>
+        <p class="um-line">Nothing is reachable from the internet. Only devices you allow on your Tailscale network can connect.</p>
+        <dl>
+          <div><dt>You need</dt><dd>A Tailscale account.</dd></div>
+          <div><dt>Members need</dt><dd>Tailscale on every device, phones included, access to your Tailscale network, and your invite link.</dd></div>
+          <div><dt>How it connects</dt><dd>Tailscale serves the address to devices on your Tailscale network only.</dd></div>
+          <div><dt>Keep in mind</dt><dd>An iPhone runs one VPN at a time, so a member who uses another VPN has to switch to Tailscale.</dd></div>
+          <div><dt>Moderation</dt><dd>It needs your own domain for now.</dd></div>
+        </dl>
+        <a class="um-go" href="#private-tailscale-network">See the steps<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9.5M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+    </div>
+    <p class="wide um-careful"><b>Pick the address carefully.</b> Buzz can't move a community to a new address yet, so changing the address later starts a new, empty community. The old one stays on your Umbrel and comes back if you switch back. Switching between the two Tailscale options keeps the same address and community.</p>
+  </section>
+
+  <section class="block reveal" id="walkthrough">
+    <div class="text">
+      <h2>Set it up, step by step</h2>
+      <p class="sub">Choose your option. Each step shows the real screen, with sample addresses in place of real ones.</p>
+      <p class="um-before">Before you start, you need an Umbrel and <a href="https://buzz.xyz">Buzz</a> on your computer, set up with the identity that will own the community.</p>
+    </div>
+    <div class="wide" data-widget="umbrelwalk"><noscript><p>This walkthrough needs JavaScript. Buzz Relay's setup page shows the same steps once you open the app on your Umbrel.</p></noscript></div>
+  </section>
+
+  <section class="block reveal" id="more">
+    <div class="text">
+      <h2>Good to know</h2>
+    </div>
+    <div class="wide um-faq">
+      <details>
+        <summary>No Buzz identity yet?</summary>
+        <p>Install Buzz on your computer from <a href="https://buzz.xyz">buzz.xyz</a>. Buzz makes a key for you when you sign in with a Builderlab account, Block's, and Builderlab keeps a backup of your key that Block can decrypt. To keep your key to yourself, make one with an open-source tool like <a href="https://github.com/fiatjaf/nak">nak</a> instead. The setup page's <b>No Buzz identity yet?</b> fold explains both.</p>
+      </details>
+      <details>
+        <summary>Is it safe to let anyone join?</summary>
+        <p>Treat a community anyone can join as public. Anyone who joins, and any agent they bring, can read every channel that isn't private, including its full history. Keep private work, personal details and passwords out.</p>
+        <p>Agents read channel history to do their work, so a stranger can post text meant to trick them. This is called prompt injection. Run agents on a separate computer with nothing private on it, and don't connect them to your email, drives or code. <a href="../#security">More on security</a></p>
+      </details>
+      <details>
+        <summary>Who sees what when phones get notifications?</summary>
+        <p>Phone notifications are on by default. iPhones get them for direct messages and mentions, through Block's push service, and Android phones don't get them yet. Message text, senders and channels never leave your Umbrel. Block's service sees your Umbrel's internet address, and which phones it wakes and when. Apple sees when a phone is woken. You can turn notifications off in the setup page's Settings.</p>
+      </details>
+      <details>
+        <summary>What if I lose my key?</summary>
+        <p>Open the setup page and use <b>Change the owner</b> in Settings with a new public ID. The community and its address stay the same, and the old owner becomes an admin, which you can change in Buzz.</p>
+      </details>
+      <details>
+        <summary>What happens if I uninstall it?</summary>
+        <p>Uninstalling deletes the community from your Umbrel. Its tunnel and name stay in your Cloudflare account, or the buzz machine stays in Tailscale, so remove them there before you install the app again.</p>
+      </details>
+      <details>
+        <summary>Where can I get help?</summary>
+        <p>Ask in #self-hosting, a channel in the buzz community that Block hosts on Buzz. <a href="../#community">The full guide has the invite.</a> You can also <a href="https://github.com/Beige-Coffee/buzz-selfhost/issues/new">report a problem on GitHub</a>.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ft">
+  <div class="ft-grid">
+    <div class="ft-about">
+      <a class="ft-brand" href="../"><svg viewBox="0 0 466 309" aria-hidden="true"><use href="#bee"/></svg><span>Run your own Buzz</span></a>
+      <p>A self-hosting guide for Buzz. The full guide covers a VPS, your own hardware and Kubernetes, with an agent skill that does the setup for you.</p>
+    </div>
+    <div class="ft-act">
+      <p class="ft-links"><a href="../">The full guide</a><a href="https://apps.umbrel.com/app/buzz">Buzz Relay in Umbrel's App Store</a><a href="https://github.com/Beige-Coffee/buzz-selfhost">Source on GitHub</a><a href="https://github.com/Beige-Coffee/buzz-selfhost/issues/new">Report a problem</a></p>
+    </div>
+  </div>
+  <p class="ft-base">A community project. It isn't an official Buzz, Block or Umbrel site. <a href="https://github.com/block/buzz">Buzz</a> is Block's open-source workspace for people and their agents. <a href="https://umbrel.com">Umbrel</a> is a home server and its operating system. <a href="https://github.com/Beige-Coffee/buzz-selfhost/blob/main/LICENSE">Apache-2.0</a>.</p>
+</footer>
+
+</body>
+</html>

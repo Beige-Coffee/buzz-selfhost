@@ -4,6 +4,8 @@
 
 The skill is the source of truth for every command and check, and the guide's step-by-step view renders it. To set up Buzz, follow the skill, not this site's text. Its steps ask the user before anything that costs money or can't be undone. The skill is instructions, not a security sandbox; keep secrets out of agent conversations and grant access only to the intended environment. People can also choose the manual route, which renders the same runbook.
 
+On an Umbrel, you don't need the skill. Install Buzz Relay from Umbrel's App Store, and its setup page does the rest. [Buzz on Umbrel](https://self-host.buzz/umbrel/) walks through each step.
+
 Install the skill for your agent:
 
     npx skills add Beige-Coffee/buzz-selfhost --skill self-host-buzz -g

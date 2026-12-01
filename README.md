@@ -5,6 +5,9 @@ relay: on a VPS, your own hardware, a private Tailscale network or Kubernetes.
 A community project, not an official Buzz or Block site or skill.
 
 - **Guide:** https://self-host.buzz
+- **Umbrel:** https://self-host.buzz/umbrel/ walks through Buzz Relay, the app in Umbrel's App Store
+  ([getumbrel/umbrel-apps#6291](https://github.com/getumbrel/umbrel-apps/pull/6291)). Its package and tests live on the
+  [`umbrel`](https://github.com/Beige-Coffee/buzz-selfhost/tree/umbrel) branch.
 - **Skill:** [`skills/self-host-buzz`](skills/self-host-buzz), in the open [Agent Skills](https://agentskills.io)
   format. Install it into Claude Code, Codex, Goose or another agent:
   ```bash

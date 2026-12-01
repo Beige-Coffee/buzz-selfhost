@@ -1,7 +1,24 @@
 # Decisions
 
 What was decided for the guide and the skill, and why. Facts behind these are in
-[research.md](research.md). Last updated 2026-11-18.
+[research.md](research.md). Last updated 2026-12-01.
+
+## Buzz on Umbrel gets its own page (2026-12-01)
+
+Buzz Relay, the package on the `umbrel` branch, is in Umbrel's App Store since
+[getumbrel/umbrel-apps#6291](https://github.com/getumbrel/umbrel-apps/pull/6291) merged on 2026-11-30. The owner
+asked for a walkthrough on the site: what Buzz is, why self-host it, what Umbrel is, why it's easy there, the three
+ways members reach the community side by side with their trade-offs, and a click-through for each, with private data
+blurred. It's a page of its own, `/umbrel/`, so it can be linked from Umbrel's listing, the video and posts, and the
+guide's own page stays about the skill. Its words follow the setup page Buzz Relay ships (page 1.1.0). The skill
+doesn't cover Umbrel: the app's setup page does that work.
+
+Every picture is a screenshot. Umbrel's screens come from a throwaway umbrelOS 2.0.1 with Buzz Relay 0.3.0 from the
+App Store, with the app's password blurred in the page before the screenshot and no shot of the home screen, which
+shows the account's name. The setup page's come from its preview with sample addresses (`buzz.yourteam.com`,
+`buzz.tail1234.ts.net`) and a random sample public ID. `site/build/umbrel-shots/` takes them again. The own-domain
+steps say that the owner's home network can take up to 30 minutes to find a new name, an open bug with a fix planned
+for the setup page's next version. A hidden section waits for the setup video.
 
 ## The public domain moves (2026-11-11)
 
@@ -335,9 +352,10 @@ Hostinger's own.
   equal to a VPS: a team without a cluster should never pick it.
 - **A local test** on the reader's machine, for trying Buzz out.
 - No new platforms (Render, Fly.io, Coolify) until a tester asks: each is more to test and keep up.
-- **Umbrel** isn't a setup here yet. A tested package for Umbrel's App Store lives on the `umbrel`
-  branch ([status](https://github.com/Beige-Coffee/buzz-selfhost/blob/umbrel/docs/umbrel.md)) until
-  Umbrel accepts it, so `main`, which the site links testers to, shows only what the guide supports.
+- **Umbrel** has its own page, `/umbrel/`, since Buzz Relay is in Umbrel's App Store (2026-12-01, above). It
+  isn't a setup in the skill: Umbrel's App Store installs the app, and its setup page does the rest. The package and
+  its tests stay on the `umbrel` branch
+  ([status](https://github.com/Beige-Coffee/buzz-selfhost/blob/umbrel/docs/umbrel.md)).
 
 ## Public or private
 

@@ -76,4 +76,13 @@ export default defineConfig({
   base: "./",
   server: { port: 5186, strictPort: true },
   plugins: [skillFiles()],
+  // two pages: the guide, and Buzz on Umbrel at /umbrel/
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        umbrel: fileURLToPath(new URL("./umbrel/index.html", import.meta.url)),
+      },
+    },
+  },
 });

@@ -50,7 +50,8 @@ const agentsPage = (open: boolean, menu = false) =>
  * Settings, Agent setup, where each harness signs in, as Buzz 1.0.5 shows it (captured 2026-11-23):
  * Harness defaults with Builderlab, Claude, Codex and Goose, then Agent behavior; Claude's own dialog
  * (an API key, or the Claude CLI's own sign-in and Refresh) and Goose's (pick a provider). The Codex row
- * is drawn signed in, with the default model the capture showed; signed out it shows Sign in. For Keep
+ * is drawn signed in, with the default model the capture showed; signed out it shows Install Codex
+ * integration or Log in to Codex (block/buzz-app src/bundled/codex/tabs.tsx). For Keep
  * this Mac awake, the page is shown scrolled to Agent behavior, set to Always (its options are Off, While
  * agents work and Always: block/buzz-app src/app/AgentSettings.tsx).
  */
@@ -96,8 +97,8 @@ export const harnessFlows: Flow[] = [
     id: "setup",
     label: "Sign in to a harness",
     steps: [
-      { k: "Open Agent setup", t: "Open <b>Settings</b> and choose <b>Agent setup</b>. Under <b>Harness defaults</b>, each harness shows what it still needs. Codex shows <b>Sign in</b> until you sign in with your ChatGPT plan. After that, it shows its default model.", frame: settingsModal(setupNav, agentSetup("")) },
-      { k: "Claude: sign in or add a key", t: "Choose <b>Add Claude API key</b>. If Claude Code is signed in on this computer, such as with your Claude plan, choose <b>Refresh</b>. Buzz then uses that sign-in, and you don't need a key. To sign in first, run <code>claude auth login</code> in a terminal. Without a sign-in, paste a key from console.anthropic.com and choose <b>Save</b>.", frame: settingsModal(setupNav, agentSetup(""), claudeKey) },
+      { k: "Open Agent setup", t: "Open <b>Settings</b> and choose <b>Agent setup</b>. Under <b>Harness defaults</b>, each harness shows what it still needs. Until you sign in with your ChatGPT plan, the Codex row shows <b>Install Codex integration</b> or <b>Log in to Codex</b>. Choose it, and in the window that opens, choose <b>Sign in</b>. After that, the row shows its default model.", frame: settingsModal(setupNav, agentSetup("")) },
+      { k: "Claude: sign in or add a key", t: "If the Claude row shows <b>Install Claude integration</b>, choose it first. Buzz downloads its own copy of Claude Code, about 250 MB. Then choose <b>Add Claude API key</b>. If Claude Code is signed in on this computer, such as with your Claude plan, choose <b>Refresh</b>. Buzz then uses that sign-in, and you don't need a key. To sign in first, run <code>claude auth login</code> in a terminal. Without a sign-in, paste a key from console.anthropic.com and choose <b>Save</b>.", frame: settingsModal(setupNav, agentSetup(""), claudeKey) },
       { k: "Goose: pick a provider", t: "Choose <b>Set up Goose</b>. Pick a provider, such as OpenRouter or Ollama for a model on your own computer, and paste its key if it needs one. Then choose <b>Save defaults</b>.", frame: settingsModal(setupNav, agentSetup(""), gooseSetup) },
     ],
   },
@@ -168,7 +169,7 @@ export const agentFlows: Flow[] = [
  * Running an agent on your own server, as tested on 2026-11-19 (agents.md, "Run an agent on your own
  * server"): your agent shows its new key, you authorize it in Settings, Security (block/buzz-app
  * src/app/ExternalIdentityAuthorization.tsx at 5a21469, its labels and confirmation as Buzz 1.0.5 shows
- * them), then answer the direct message the agent opens. Buzz 1.0.5 won't start a new message to an
+ * them), then answer the direct message the agent opens. Buzz 1.0.11 won't start a new message to an
  * agent it doesn't run (NewMessage.tsx), so the agent writes first. The key is shortened, never real.
  */
 const AGENT_HEX = "557ddc54…9ce1";
@@ -283,7 +284,7 @@ export const onStayFlows: Flow[] = [
     id: "stay",
     label: "A computer that stays on",
     steps: [
-      { k: "Install Buzz there", t: "Install Buzz on the computer that stays on. Buzz is a desktop app for macOS, Linux and Windows. Claude and Codex agents need macOS or Linux. Open Buzz and choose <b>Other options</b>.", frame: welcome },
+      { k: "Install Buzz there", t: "Install Buzz on the computer that stays on. Buzz is a desktop app for macOS, Linux and Windows. Claude and Codex agents need macOS or Linux. Open Buzz and choose <b>Join with an invite link</b>.", frame: welcome },
       { k: "Paste your community's address", t: "Paste your community's address into <b>Community address or invite link</b>. Then choose <b>Continue</b>.", frame: joinCard(ADDRESS, true) },
       { k: "Use an existing key", t: "On the <b>Connect to your community</b> page, choose <b>Use an existing key</b>. If you use a Builderlab account, choose <b>Sign in with Builderlab</b> instead.", frame: connect },
       { k: "Sign in as yourself", t: "Paste the copy of your private key that you saved, then choose <b>Continue with this key</b>. An agent answers only its owner, so this computer has to use your identity. If you have no copy, open <b>Settings</b> and choose <b>Identity</b> on the computer you already use. Choose <b>More options</b> on the Buzz ID card, then the masked private key field and <b>Copy</b>.", frame: keyImport },

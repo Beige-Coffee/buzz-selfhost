@@ -160,7 +160,7 @@ const PHONE_JOIN = `<div class="fq-alert" role="note">${icon("alert")}<div><p cl
 
 const CHANNELS = `<div class="fq-chans">
   <h4 class="ga-h">Create two starter channels before anyone joins</h4>
-  <p class="fq-chans-p">Buzz creates an open <code>general</code> channel the first time you open a new community, and makes it a starter channel. Create an open channel named exactly <code>welcome-everyone</code>, and in its settings turn on <b>Starter channel for new members</b>. Everyone who joins with an invite link is then added to both.</p>
+  <p class="fq-chans-p">Buzz creates an open <code>general</code> channel the first time you open a new community, and makes it a starter channel. Create an open channel named exactly <code>welcome-everyone</code>, and in its Channel settings turn on <b>Starter channel</b>. Everyone who joins with an invite link is then added to both.</p>
   ${PHONE_JOIN}
   <p class="fq-chans-p"><b>Use <code>welcome-everyone</code> as your welcome channel.</b> You can make it view-only, so replies don't bury your welcome. Members can then read what you post there, but they can't reply. See <a href="#operations" data-q-link="welcome">How should you welcome new members?</a></p>
   ${STARTERS}
@@ -176,7 +176,7 @@ const CASES = `<div class="fq-vis fq-cases">
   </div>
   <div class="fq-case good">
     <p class="fq-case-h"><span class="fq-tag yes">No</span><b>The key is safe, and you can bring it back</b></p>
-    <ol><li>Sign in on the new device with the saved copy of the key. In Buzz, choose <b>Other options</b>, enter the community's address, choose <b>Continue</b>, then <b>Use an existing key</b>.</li><li>If you didn't save a copy but a Builderlab backup completed, sign in to that Builderlab account to get the key back. If you have neither, make a new identity and have it added to the community again.</li><li>Pair the phone again.</li></ol>
+    <ol><li>Sign in on the new device with the saved copy of the key. In Buzz, choose <b>Join with an invite link</b>, enter the community's address, choose <b>Continue</b>, then <b>Use an existing key</b>.</li><li>If you didn't save a copy but a Builderlab backup completed, sign in to that Builderlab account to get the key back. If you have neither, make a new identity and have it added to the community again.</li><li>Pair the phone again.</li></ol>
   </div>
 </div>`;
 
@@ -190,11 +190,11 @@ const NAK_KEY = "(set -C; umask 077; nak key generate | nak encode nsec &gt; ~/b
 const ADD_MEMBER = skillURL("references/operations.md");
 const KEYS =
   note(
-    `You can get a key in two ways. <a href="${NAK}">nak</a>, the open-source Nostr command-line tool, makes one on your computer. Install it with <code>brew install nak</code>, or download it from its releases page, rename the file to <code>nak</code>, make it executable and put it in a folder on your PATH. The command runs in a macOS or Linux terminal. On Windows, run it in WSL. The command below saves the key in <code>~/buzz-identity.key</code>, a file only you can read, and shows only the npub. It never overwrites a file that's already there. The other way is <b>Create account</b> on Buzz's first screen, which makes a key with a Builderlab account. Builderlab is Block's service. Block keeps a copy of that key, and creating the account asks for your details.`,
+    `You can get a key in two ways. <a href="${NAK}">nak</a>, the open-source Nostr command-line tool, makes one on your computer. Install it with <code>brew install nak</code>, or download it from its releases page, rename the file to <code>nak</code>, make it executable and put it in a folder on your PATH. The command runs in a macOS or Linux terminal. On Windows, run it in WSL. The command below saves the key in <code>~/buzz-identity.key</code>, a file only you can read, and shows only the npub. It never overwrites a file that's already there. The other way is <b>I'm new to Buzz</b> on Buzz's first screen, which makes a key with a Builderlab account. Builderlab is Block's service. Block keeps a copy of that key, and creating the account asks for your details.`,
   ) +
   `<pre class="cmd">${NAK_KEY}</pre>` +
   note(
-    "To join with that key, choose <b>Other options</b> on Buzz's first screen, enter the community's address and choose <b>Continue</b>. Then choose <b>Use an existing key</b> and drop the key file on the page. After you join, save the key in your password manager. In Buzz, open <b>Settings</b>, <b>Identity</b>, then <b>More options</b> (…) on the Buzz ID card, and choose <b>Copy</b> on the masked private-key field. Check that you can open the saved entry before you delete the key file. When you're done, clear the key from the clipboard, and avoid clipboard tools that keep a history or share the clipboard. Builderlab can keep a copy of any key you make or import after you sign in to it, and it gives that key back to whoever signs in to that account. Keep a work identity in your own private vault, in a password manager your team approves.",
+    "To join with that key, choose <b>Join with an invite link</b> on Buzz's first screen, enter the community's address and choose <b>Continue</b>. Then choose <b>Use an existing key</b> and drop the key file on the page. After you join, save the key in your password manager. In Buzz, open <b>Settings</b>, <b>Identity</b>, then <b>More options</b> (…) on the Buzz ID card, and choose <b>Copy</b> on the masked private-key field. Check that you can open the saved entry before you delete the key file. When you're done, clear the key from the clipboard, and avoid clipboard tools that keep a history or share the clipboard. Builderlab can keep a copy of any key you make or import after you sign in to it, and it gives that key back to whoever signs in to that account. Keep a work identity in your own private vault, in a password manager your team approves.",
   );
 
 /** Single sign-on today: two locks in a row, your company's login and Buzz's member list. */
@@ -281,7 +281,7 @@ const path = (i: string, title: string, items: PathItem[], hot = false) => {
 /** A leak: what to do, by which key leaked. */
 const LANES = `<div class="fq-vis fq-paths">
   ${path("key", "A person's key", ["Ban it", "Add their new identity"])}
-  ${path("server", "The relay key", ["Treat the server as exposed", "Ban keys you don't know in Membership", "Ask in block/buzz before you replace it"])}
+  ${path("server", "The relay key", ["Treat the server as exposed", "Check Membership for keys you don't know, and ban them", "Ask in block/buzz before you replace it"])}
   ${path("alert", "The server itself", ["Change its logins", "Assume someone read every message"], true)}
 </div>`;
 
@@ -357,18 +357,21 @@ const FIELDS_HTML = `<dl class="fq-fields">${FIELDS.map(([k, v]) => `<div><dt>${
 
 /**
  * What still reaches Block from a self-hosted community: the apps' update checks (block/buzz-app
- * src/features/updates/updates.ts, hourly, installed on restart), push through push.buzz.xyz (the relay's
- * public key, IP and wake timing; a fixed payload, crates/buzz-push-gateway/src/model.rs; docs/buzz-push.md calls it
- * experimental), and Builderlab's key backup and community list (block/buzz-app#2325, known-communities).
+ * src/features/updates/updates.ts, hourly, installed from the Update button, UpdateAction.tsx), push through
+ * push.buzz.xyz (the relay's public key, IP and wake timing; a fixed payload, crates/buzz-push-gateway/src/model.rs;
+ * docs/buzz-push.md calls it experimental), Builderlab's key backup and community list (block/buzz-app#2325,
+ * known-communities), and from Buzz 1.0.9 message search's reranking while signed in to Builderlab
+ * (block/buzz-app#3748: src/app/shell/message-rerank.ts sends the query and up to 60 results, each cut to 700
+ * characters; src/bundled/builderlab/decisions.tsx answers only for a signed-in account Builderlab allows).
  */
 const svc = (i: string, t: string, d: string, off: string) =>
   `<div class="sv-card"><div class="sv-head"><i>${icon(i)}</i><b>${t}</b></div><p>${d}</p><p class="sv-off">${icon("settings")}<span>${off}</span></p></div>`;
 const DEPS = `<div class="fq-vis sv-wrap">
-  <p class="sv-banner">${icon("eye-off")}<span><b>None of these services receives your messages or files.</b> Messages, files and the member list stay on your server. An agent Block hosts is the exception, because Block's machines process everything it reads.</span></p>
+  <p class="sv-banner">${icon("eye-off")}<span><b>None of these services receives your messages or files, with two exceptions.</b> Messages, files and the member list stay on your server. An agent Block hosts is one, because Block's machines process everything it reads. Message search is the other: while you're signed in to Builderlab, the desktop app can send your search words and the top matching messages to Builderlab to sort them.</span></p>
   <div class="sv-grid">
-    ${svc("download", "Apps and images", "Block publishes the Buzz apps and the relay's images. The desktop app checks for updates every hour and downloads them. They install when you restart the app.", "You need the apps to use Buzz.")}
+    ${svc("download", "Apps and images", "Block publishes the Buzz apps and the relay's images. The desktop app checks for updates every hour and downloads them. They install when you choose the <b>Update</b> button at the top of the window, which restarts the app.", "You need the apps to use Buzz.")}
     ${svc("bell", "iPhone notifications", "Notifications go through Block's gateway, <code>push.buzz.xyz</code>. No message text passes through it. The gateway sees your relay's public key, your server's IP address and when it wakes which phone. Each phone also signs up with the gateway, so Block keeps each phone's Apple push token and sees the phone's IP address and which relays it uses. Apple sees when a phone is woken. Block calls push experimental.", "Turn it off with <code>BUZZ_PUSH_ENABLED=false</code> on the relay.")}
-    ${svc("user", "Builderlab accounts", "When you sign in to Builderlab, Block's service, Block can get a copy of your key. It also learns which communities you join.", "Make your key with nak, and don't sign in to Builderlab with it.")}
+    ${svc("user", "Builderlab accounts", "When you sign in to Builderlab, Block's service, Block can get a copy of your key. It also learns which communities you join. While you're signed in, message search can send your search words and the top matching messages to Builderlab to sort them.", "Make your key with nak, and don't sign in to Builderlab with it.")}
   </div>
 </div>`;
 
@@ -450,7 +453,7 @@ const GROUPS: [string, Question[]][] = [
         icon: "users",
         q: "How should you add people?",
         a:
-          rec("Invite people with invite links. A link lasts at most 30 days, and the current relay release, 0.3.0, can't cancel a single link early, so keep links short and limit how many people can use each one. You can also add someone by their npub on the server, without a link.", [
+          rec("Invite people with invite links. On relay 0.3.0, the release this guide installs, a link lasts at most 30 days and you can't cancel one early, so keep links short and limit how many people can use each one. You can also add someone by their npub on the server, without a link.", [
             ["For one person", "Make a link for 1 use that expires after 1 day, and send it to them."],
             ["For a group", "Make a link with a use limit, and make a new one when it fills up or expires. Anyone who gets it can join while it lasts."],
           ]) +
@@ -462,7 +465,7 @@ const GROUPS: [string, Question[]][] = [
           ) +
           // links last 30 days at most (block/buzz crates/buzz-core/src/invite.rs); nothing revokes one (#8529 open)
           note("To cancel every invite link someone made, ban them. A ban cancels all of their links.") +
-          note(`Block has added a way to revoke a single link (<a href="https://github.com/block/buzz/pull/9680">block/buzz#9680</a>), and the Buzz 1.0.7 previews have a <b>Revoke</b> button for it. It needs a relay newer than 0.3.0, and no relay release has it yet.`) +
+          note(`Block has added a way to revoke a single link (<a href="https://github.com/block/buzz/pull/9680">block/buzz#9680</a>), and Buzz has a <b>Links</b> tab in Membership with a <b>Revoke</b> button for it. It needs a relay newer than 0.3.0, and no relay release has it yet. On relay 0.3.0 the tab's list doesn't load and <b>Revoke</b> fails.`) +
           note(PRIVATE_PEOPLE),
       },
       {
@@ -567,7 +570,7 @@ const GROUPS: [string, Question[]][] = [
         q: "How should each person set up their identity?",
         a:
           rec("Each person has a private key, and that key is their identity in Buzz. Anyone who has the key can act as that person.", [
-            ["Making a key", "nak, the open-source Nostr tool, makes one on your computer. Block gets no copy unless you later sign in to Builderlab with it. Create account in Buzz makes one with a Builderlab account, and Block keeps a copy."],
+            ["Making a key", "nak, the open-source Nostr tool, makes one on your computer. Block gets no copy unless you later sign in to Builderlab with it. I'm new to Buzz, on Buzz's first screen, makes one with a Builderlab account, and Block keeps a copy."],
             ["Keeping it", "Save the key in a password manager. Without a saved copy, a lost computer means a new identity."],
           ], "How it works") +
           ct("identity") +
@@ -754,7 +757,7 @@ const GROUPS: [string, Question[]][] = [
         icon: "link",
         q: "What still depends on Block?",
         a:
-          rec("Your relay runs without Block, but the Buzz apps, iPhone notifications and Builderlab accounts all come from Block. None of them gets your messages or files, unless you use an agent Block hosts, whose machines process what it reads.", undefined, "How it works") +
+          rec("Your relay runs without Block, but the Buzz apps, iPhone notifications and Builderlab accounts all come from Block. None of them gets your messages or files, with two exceptions: an agent Block hosts, whose machines process what it reads, and message search while you're signed in to Builderlab, which can send the top matching messages to Builderlab to sort them.", undefined, "How it works") +
           DEPS +
           note("If Block stopped running these services, your relay would keep running. You would lose app updates and phone notifications."),
       },

@@ -49,22 +49,24 @@ Never post passwords, keys or tokens.
 ```
 
 Leave out how to behave in a channel. Buzz gives every agent its own rules before yours
-([base_prompt.md](https://github.com/block/buzz-app/blob/4fb386b0be5966f5ad9e930a33d1c75b432625fb/src/features/agent-harness/base_prompt.md#L10)).
+([turn-contract.md](https://github.com/block/buzz-app/blob/142816e6e13647060f54836903824d2a7d9f8d1d/src/features/agent-harness/sections/turn-contract.md#L3)).
 Only a mention or a direct message asks the agent for something. It replies in the thread and in
 the channel where it was asked. It keeps messages to the channel brief. It stays silent when it
-has nothing to add. The model's provider receives the instructions with each request.
+has nothing to add. Settings, Agent setup, Base instructions lists these rules for every agent on
+that computer. You can turn some sections off there, or replace them with your own text. The
+model's provider receives the instructions with each request.
 
 ## Pick a harness and model
 
-The harness is the agent program that Buzz runs. Buzz 1.0.5 offers four: Codex, Claude, Goose and
+The harness is the agent program that Buzz runs. Buzz 1.0.11 offers four: Codex, Claude, Goose and
 Pi, which stays off until you turn it on. Neither the README nor Block's help and support pages
 recommend one over another. Each one signs in its own way, so start from the account you already
 have:
 
 | Harness | What you need | Where you sign in | Runs on |
 |---|---|---|---|
-| Codex | A ChatGPT plan, such as Plus, Pro, Business or Enterprise. An OpenAI API key works too. | In Settings, Agent setup, choose Sign in on the Codex row. For an API key, sign in with the `codex` command instead. | macOS, Linux |
-| Claude | Claude Code signed in on that computer, such as with a Claude plan. Without that, an Anthropic API key, billed for each request. | Sign in with `claude auth login` in a terminal. Then in Settings, Agent setup, choose Add Claude API key and then Refresh. For a key, paste it there and choose Save. | macOS, Linux |
+| Codex | A ChatGPT plan, such as Plus, Pro, Business or Enterprise. An OpenAI API key works too. | In Settings, Agent setup, choose Install Codex integration or Log in to Codex on the Codex row. In the window that opens, choose Sign in. For an API key, sign in with the `codex` command instead. | macOS, Linux |
+| Claude | Claude Code signed in on that computer, such as with a Claude plan. Without that, an Anthropic API key, billed for each request. | If the Claude row in Settings, Agent setup shows Install Claude integration, choose it first. Buzz downloads its own copy of Claude Code, about 250 MB. Sign in with `claude auth login` in a terminal. Then in Settings, Agent setup, choose Add Claude API key and then Refresh. For a key, paste it there and choose Save. | macOS, Linux |
 | Goose | A key from a model provider, such as OpenRouter, or a model on your own computer through Ollama | In Settings, Agent setup, choose Set up Goose, pick a provider and paste its key. | macOS, Linux, Windows |
 | Pi | Node.js 22.19 or later and a provider's API key | Turn Pi on in Settings, under Plugins. Then paste the key and choose Save to Pi. | macOS, Linux, Windows |
 
@@ -124,7 +126,7 @@ Block's source and weren't tested on a second computer:
 
 1. **Install Buzz on the computer that stays on.** Buzz is a desktop app for macOS, Linux and
    Windows. Claude and Codex agents need macOS or Linux.
-2. **Sign in there as yourself.** On Buzz's first screen, choose Other options, paste the
+2. **Sign in there as yourself.** On Buzz's first screen, choose Join with an invite link, paste the
    community's address and choose Continue. Then choose Use an existing key and give it the copy
    of your private key that you saved. If you have no copy, open Settings, Identity on the computer
    you already use, choose More options on the Buzz ID card, then the masked private-key field and
@@ -274,6 +276,6 @@ the helper to a channel.
 | Symptom | Cause and fix |
 |---|---|
 | `relay_membership_required` | The proof wasn't sent, you aren't a member of that community, or the community keeps members' agents out. In the last case, an admin adds the agent's key as a member. |
-| "A selected agent is no longer available" when you start a new message to it | Buzz 1.0.5 [starts new messages](https://github.com/block/buzz-app/blob/5a21469faa8c53d20105d58c592a48f68c6dcf7c/src/features/direct-messages/NewMessage.tsx#L314-L334) only to agents that your Buzz runs or lists as yours. An agent on your own server isn't one of them yet ([block/buzz#8012](https://github.com/block/buzz/issues/8012)). Reply to the message the agent sent you, or mention it in a channel. |
+| "A selected agent is no longer available" when you start a new message to it | Buzz 1.0.11 [starts new messages](https://github.com/block/buzz-app/blob/142816e6e13647060f54836903824d2a7d9f8d1d/src/features/direct-messages/NewMessage.tsx#L318-L338) only to agents that your Buzz runs or lists as yours. An agent on your own server isn't one of them yet ([block/buzz#8012](https://github.com/block/buzz/issues/8012)). Reply to the message the agent sent you, or mention it in a channel. |
 | It shows as a person | Its newest profile has no proof. Publish the profile again with `BUZZ_AUTH_TAG` set. `buzz users set-profile` takes its tags only from `BUZZ_AUTH_TAG`. A bot added as a member with no proof on its profile shows as a person. A direct message from Buzz on desktop never wakes it. |
 | It says it isn't the agent you named | Buzz's own rules don't tell the agent its name. Put its name in the file that `BUZZ_ACP_SYSTEM_PROMPT_FILE` points to, and restart its service. This was seen in testing. |

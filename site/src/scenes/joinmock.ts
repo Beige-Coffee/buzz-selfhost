@@ -4,7 +4,7 @@ import { TABLER } from "./tabler";
  * Buzz 1.0's first-run pages after its first screen, recreated in light mode from block/buzz-app as
  * released in v1.0.0: a white card on Buzz's chartreuse, with the bee in the
  * corner (src/features/identity/OnboardingScreen.tsx, IdentitySetup.module.css). The guide's join step
- * shows Join a community, which Other options opens (Welcome.tsx, CommunityUrlField.tsx); the
+ * shows Join a community, which Join with an invite link opens (Welcome.tsx, CommunityUrlField.tsx); the
  * click-throughs use the same card for the pages after it.
  */
 const icon = (name: string) => `<svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true">${TABLER[name]}</svg>`;
@@ -31,6 +31,6 @@ export function joinMockHTML(): string {
   return `
 <figure class="join-mock">
   ${joinCard(`<span data-tpl>{{RELAY_URL}}</span>`)}
-  <figcaption class="src">Recreated from Buzz's first run: <b>Other options</b> opens this page. Paste your community's address, or an invite link.</figcaption>
+  <figcaption class="src">Recreated from Buzz's first run: <b>Join with an invite link</b> opens this page. Paste your community's address, or an invite link.</figcaption>
 </figure>`;
 }

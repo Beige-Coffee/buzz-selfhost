@@ -122,9 +122,9 @@ an installer instead: ask the user to run `xcode-select --install` first.
   - **An identity they already use** in Buzz 1.0: Settings, Identity, Copy Buzz ID on
     the Buzz ID card (it copies the npub), on the computer they'll use. An npub from anywhere else
     may be an old identity.
-    In Buzz 0.X the npub is on the Join screen, and on that computer Buzz 1.0's Other options
-    offers to continue with it.
-  - **A Builderlab account**, which is Block's: Create account on Buzz 1.0's first screen. Buzz
+    In Buzz 0.X the npub is on the Join screen, and on that computer Buzz 1.0's Join with an
+    invite link and I've used Buzz before both offer to continue with it.
+  - **A Builderlab account**, which is Block's: I'm new to Buzz on Buzz 1.0's first screen. Buzz
     makes the key and links it to that account, and Block can keep a copy; creating the account
     asks for their details. When Buzz asks for a community, they quit it, open it again and choose
     Continue without signing in, then ⌘, (Ctrl+, on Windows and Linux), Identity,
@@ -214,8 +214,8 @@ request; the script waits. If this computer still has the domain's old address c
 
 ## 4. Join
 
-Tell the user to open Buzz 1.0 on the owner's computer. On its first screen they choose Other
-options, paste `$RELAY_URL` into "Community address or invite link" and choose Continue: Buzz looks
+Tell the user to open Buzz 1.0 on the owner's computer. On its first screen they choose Join
+with an invite link, paste `$RELAY_URL` into "Community address or invite link" and choose Continue: Buzz looks
 the community up first, so the relay must be running. Under Connect to your community they choose
 Use an existing key, drop the key file from section 2 (`~/buzz-identity.key`) on the page or pick it
 with Browse, check that the "Public identity" it shows is the owner's npub, and choose Continue with
@@ -234,11 +234,11 @@ community, whose box takes a community address or a whole invite link.
 
 **People.** Each member needs a key. They can make one on their own computer with nak, as the
 owner's step above does (the guide's site shows the same command), or with a
-Builderlab account, which is Block's: Create account on Buzz's first screen asks for their details,
+Builderlab account, which is Block's: I'm new to Buzz on Buzz's first screen asks for their details,
 and Block can keep a copy of the key. The owner invites them from Buzz 1.0 with a link: Settings,
 Community admin, Membership, the Invite tab, then Copy link (in Buzz 1.0.0: Invite members, then
-"Invite with a link"). Anyone with the link can join until it expires: they paste it into Other
-options' "Community address or invite link", or open it and choose Accept invite in Buzz. To add
+"Invite with a link"). Anyone with the link can join until it expires: they choose Join with an
+invite link on Buzz's first screen and paste it into "Community address or invite link", or open it and choose Accept invite in Buzz. To add
 someone without a link, they send the owner their npub. The nak command prints it when it makes
 their key, and Buzz 1.0 shows it on "This community needs an invite" before they've joined, and in
 Settings, Identity after. The owner adds it from the server
@@ -248,11 +248,14 @@ and Buzz 1.0.0 did it with "Add directly". In Buzz 0.X, the same things are in S
 Buzz 1.0, or `Not a member yet` in Buzz 0.X, means the relay works but doesn't know that identity
 ([troubleshooting](references/troubleshooting.md)).
 
-New members join any starter channel an owner or admin turns on: Starter channel for new members,
-in a public channel's settings. That covers invite links (and Buzz 1.0.0's Add directly); people
+New members join any starter channel an owner or admin turns on: Starter channel,
+in a public channel's Channel settings. That covers invite links (and Buzz 1.0.0's Add directly); people
 added with `add-member` from the server's command line aren't added to it. Everyone finds open
 channels in Search, Channels. Opening the Invite tab (Invite members in Buzz 1.0.0) makes a link at
 once, valid for 3 days with no use limit, and each change of its expiry or use limit makes another.
+On relay 0.3.0, Never expires makes no link, and Buzz says "This relay can't make permanent links
+yet. Choose an expiry instead." Membership's Links tab lists and revokes links only on a newer
+relay. On 0.3.0 its list doesn't load and Revoke fails.
 This guide has no single-link cancellation procedure; banning an issuer revokes its v2 links, while
 legacy links differ. For one person choose 1 use and 1 day. Only the owner and admins make links,
 so with no admins, only the owner invites.
@@ -266,7 +269,7 @@ the owner's Buzz creates an open `general` and makes it a starter channel the fi
 new, empty community
 ([first-channel.ts](https://github.com/block/buzz-app/blob/5a21469faa8c53d20105d58c592a48f68c6dcf7c/src/bundled/channels/first-channel.ts#L13-L26)),
 and the relay refuses a second open channel with that name. So before the first invite, the owner
-checks that `general` has Starter channel for new members turned on (if `general` is missing, they
+checks that `general` has Starter channel turned on (if `general` is missing, they
 create it as an open channel), then creates `welcome-everyone` as an open channel and turns on the
 same setting there. Phones skip an archived channel or a forum with either name, so new members
 miss that channel. A join stops when a starter channel that a phone created is later made private
@@ -344,11 +347,11 @@ only there: tell everyone to keep a copy in a password manager (Settings, Identi
 on the Buzz ID card, then the masked private-key field and Copy). If Buzz later asks to sync the
 key with Builderlab, "I will manage my own key" keeps it off
 Block's servers. With a Builderlab account, Block can keep a copy and gives it back to whoever
-signs in to that account. On a new computer they choose Other options, paste the community's
+signs in to that account. On a new computer they choose Join with an invite link, paste the community's
 address and choose Continue, then Use an existing key with the saved key; membership stays on the
 relay, so nobody has to add them again, and they join each other community again by its address.
 Local agent runtimes, credentials and workspace files need separate recovery. Where Buzz offers
-Import an agent or Connect for an existing identity, stop the old runtime and check what settings
+Import an agent, stop the old runtime and check what settings
 transfer; a human-key backup alone does not back up those files. An operator can transfer community
 ownership to a new identity ([operations.md](references/operations.md)); that does not recover the
 lost private key.

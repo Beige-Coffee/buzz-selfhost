@@ -95,7 +95,7 @@ const go = (id: string, text: string) => `<a href="#operations" data-q-link="${i
  * line of the skill's example that follows it, in its order (the build checks there are five).
  */
 const JOBS = ["Say who it works for", "Name the files that matter", "Say what needs your approval", "Ask it to report back", "Say what it never posts"];
-/** Buzz's own rules for every agent (agents.md, from base_prompt.md). */
+/** Buzz's own rules for every agent (agents.md, from block/buzz-app src/features/agent-harness/sections, listed in Settings, Agent setup, Base instructions). */
 const SAID = [
   "It acts only when someone mentions it or sends it a direct message.",
   "It replies in the thread where it was asked.",
@@ -106,7 +106,7 @@ const INSTRUCTIONS = () => `<div class="fq-vis ga-ins-vis">
   <div class="ga-ins"><p class="ga-ins-h">Instructions <em>Optional</em></p>
     <div class="ga-ins-box">${skill.agents.instruction.map((line, i) => `<p class="ga-ins-l"><span class="ga-ins-t">${esc(line)}</span><span class="ga-ins-j">${JOBS[i]}</span></p>`).join("")}</div>
   </div>
-  <div class="fq-card dark ga-said"><p class="fq-card-h">${icon("message-circle")}You can leave these out. Buzz gives every agent these rules.</p><ul>${SAID.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+  <div class="fq-card dark ga-said"><p class="fq-card-h">${icon("message-circle")}You can leave these out. Buzz gives every agent these rules.</p><ul>${SAID.map((s) => `<li>${s}</li>`).join("")}</ul><p class="fq-dim"><b>Settings</b>, <b>Agent setup</b>, <b>Base instructions</b> lists them. You can turn some off there, or replace them.</p></div>
   <div class="fq-card ga-open-tip"><p class="fq-card-h">${icon("world")}In an open community</p><p>Also say what it should refuse, such as running commands or sharing files that someone asks for in a message. Instructions don't prevent prompt injection, so keep anything private off its computer.</p></div>
 </div>`;
 

@@ -171,7 +171,7 @@ export const confirm = (what: "admin" | "remove") => `<div class="mb-shade on-mo
   <div class="mb-alert-b"><span class="mb-btn">Cancel</span><span class="mb-btn hot ${what === "admin" ? "dark" : "pink"}">${what === "admin" ? "Make admin" : "Remove"}</span></div>
 </div>`;
 
-/** A new member's first run, after Other options, with the invite link pasted. */
+/** A new member's first run, after Join with an invite link, with the invite link pasted. */
 const join = joinCard(`<span class="mono">${LINK}</span>`, true);
 
 export interface Step {
@@ -212,13 +212,13 @@ export const peopleFlows = (expiry = "3 days", uses = "No limit"): Flow[] => [
         k: expiry === "3 days" ? "Copy the link" : "Set limits, then copy the link",
         t:
           expiry === "3 days"
-            ? "Choose <b>Copy link</b> and send the link. Anyone who has it can join for 3 days, unless you pick 1, 7 or 30 days under <b>Expires after</b>. Any number of people can use it, unless you pick 1, 5, 10 or 25 uses under <b>Max uses</b>. You can't take a link back. To invite one person, pick 1 use."
-            : `Set <b>Expires after</b> to <b>${expiry}</b> and <b>Max uses</b> to the number of people you expect. Then choose <b>Copy link</b> and send the link. When you opened the tab, Buzz already made a link that lasts 3 days and has no use limit. Each change you make creates another link. You can't take any of these links back. Don't open this tab on a shared screen.`,
+            ? "Choose <b>Copy link</b> and send the link. Anyone who has it can join for 3 days, unless you pick 1, 7 or 30 days under <b>Expires after</b>. Any number of people can use it, unless you pick 1, 5, 10 or 25 uses under <b>Max uses</b>. Relay 0.3.0 can't make a link that never expires, or take a link back. To invite one person, pick 1 use."
+            : `Set <b>Expires after</b> to <b>${expiry}</b> and <b>Max uses</b> to the number of people you expect. Then choose <b>Copy link</b> and send the link. When you opened the tab, Buzz already made a link that lasts 3 days and has no use limit. Each change you make creates another link. On relay 0.3.0 you can't take any of these links back, and <b>Revoke</b> on the <b>Links</b> tab fails there. Don't open this tab on a shared screen.`,
         frame: invite("copy", expiry, uses),
       },
       {
         k: "The new member joins",
-        t: "On Buzz's first screen, they choose <b>Other options</b>, paste the link and choose <b>Continue</b>. Then they choose <b>Use an existing key</b> or <b>Sign in with Builderlab</b>. If they already use Buzz, they open the link and choose <b>Accept invite in Buzz</b>.",
+        t: "On Buzz's first screen, they choose <b>Join with an invite link</b>, paste the link and choose <b>Continue</b>. Then they choose <b>Use an existing key</b> or <b>Sign in with Builderlab</b>. If they already use Buzz, they open the link and choose <b>Accept invite in Buzz</b>.",
         frame: join,
       },
     ],

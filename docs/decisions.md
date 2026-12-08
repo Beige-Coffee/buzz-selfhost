@@ -1,7 +1,41 @@
 # Decisions
 
 What was decided for the guide and the skill, and why. Facts behind these are in
-[research.md](research.md). Last updated 2026-12-01.
+[research.md](research.md). Last updated 2026-12-08.
+
+## Buzz 1.0.11's words, ahead of its drawings (2026-12-08)
+
+Buzz went from 1.0.5 to 1.0.11 on the stable feed, with 1.0.6, 1.0.9 and 1.0.10 in between. Their release notes
+name only a commit and a build, so the check compared block/buzz-app's source at v1.0.5 and v1.0.11 (479 commits),
+relay 0.3.0's source and the `buzz` command bundled in the app. The owner approved the text changes first:
+
+- **First screen** (block/buzz-app#4531). Other options is now Join with an invite link, and Create account is I'm
+  new to Buzz. Join with an invite link opens the page Other options did, so every later step is the same.
+- **Invite links** (#3910, #4120). Membership has a Links tab with Revoke, and Expires after has Never expires.
+  Relay 0.3.0 routes only `POST /api/invites`, so the list doesn't load, Revoke fails, and Never expires makes no
+  link. The guide says so where it talks about cancelling links, and troubleshooting has a row for each.
+- **Starter channel** (#4543). The switch is Starter channel, in Channel settings.
+- **Message search** (#3748). Results are reordered through the Decisions API. While someone is signed in to
+  Builderlab, Builderlab is the first provider and gets the search words and up to 60 matching messages, private
+  channels included. The page's list of what reaches Block names it as a second exception, beside an agent Block
+  hosts, and security.md says it under Builderlab.
+- **Buzz's rules for agents** (#3814). They are sections now, listed in Settings, Agent setup, Base instructions,
+  and some can be turned off or replaced. The skill links the turn contract and says so, and so does the page's
+  rules card.
+- **Wrong before 1.0.5 too.** Membership can't ban, so the relay-key path says to check Membership, then ban.
+  Codex's row reads Install Codex integration or Log in to Codex, not Sign in. Claude's row can first read Install
+  Claude integration. Updates install from the Update button, not on any restart. "Connect for an existing
+  identity" was never in Buzz.
+
+The drawings still show 1.0.5, and so does the "Checked with" line, because it says the drawings match. The first
+screen, the sidebar, Membership's tabs, the Expires after menu, the Buzz ID card, the key page, Agent setup and an
+agent's Identity tab need redrawing. Until then, the two steps that show the first screen name Join with an invite
+link beside a drawing of Other options. The steps about an agent's Instructions still name Harness, Model and
+Thinking, which stays true. Auto-compact at joins them with the redraw.
+
+Buzz 1.0.14 reached the stable feed later the same day. The changes above hold in it, but it wasn't checked in
+full: its Invite tab's first link lasts 30 days instead of 3, its Update button reads "Update to" and the version,
+and Buzz's rules for agents were reworded.
 
 ## Buzz on Umbrel gets its own page (2026-12-01)
 

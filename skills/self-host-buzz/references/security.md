@@ -135,6 +135,11 @@ will manage my own key" keeps it off Block's servers. Signed in, Buzz
 once that identity belongs to a community Block hosts. The device's secure storage alone is not a
 backup: keep your own copy either way.
 
+While you're signed in to Builderlab, Buzz's message search can send your search words and up to 60
+matching messages, each cut to 700 characters, to Builderlab to sort them, private channels included
+([message-rerank.ts](https://github.com/block/buzz-app/blob/142816e6e13647060f54836903824d2a7d9f8d1d/src/app/shell/message-rerank.ts)).
+A key that never signs in to Builderlab keeps search results off Block's servers.
+
 ## The host and its backups
 
 Give each operator their own login, with two-factor sign-in on the hosting and DNS accounts and a
@@ -166,7 +171,7 @@ after Buzz restarts.
 server and from the shared vault, and change any password they could have copied. Removing access
 does not take back messages or files they already have. A removed person can come back through
 any invite link that is still live, and a ban keeps them out. A link lasts
-[30 days at most](https://github.com/block/buzz/blob/744f3946f6fe1ff7a649c132638d5af608900dbd/crates/buzz-core/src/invite.rs#L17) and Buzz can't cancel one. Banning the
+[30 days at most](https://github.com/block/buzz/blob/744f3946f6fe1ff7a649c132638d5af608900dbd/crates/buzz-core/src/invite.rs#L17) and relay 0.3.0 can't cancel one. Buzz's Links tab in Membership offers Revoke, which needs a newer relay. Banning the
 person who made a link [cancels every link they made](https://github.com/block/buzz/blob/744f3946f6fe1ff7a649c132638d5af608900dbd/crates/buzz-db/src/store/relay_invite/revocation.rs#L12),
 for good, and removing or demoting them does not; links in the older format follow other rules.
 So keep links short-lived and limited to the people you expect.

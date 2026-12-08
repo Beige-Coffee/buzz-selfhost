@@ -31,7 +31,7 @@ Run these commands from `buzz/deploy/compose`, the bundle's folder. In `private`
   that connection afterwards, because it answers "member not found". So after a `remove-member`,
   restart the relay with `BUZZ_COMPOSE_TLS=true ./run.sh restart`. Everyone else reconnects within
   about 20 seconds. Check: `./run.sh list-members` no longer lists them. A removed person can rejoin
-  with any invite link that hasn't expired. This guide has no procedure for cancelling one link.
+  with any invite link that hasn't expired. Relay 0.3.0 can't cancel one link, and Revoke on Membership's Links tab fails there.
   Links that an owner or admin made keep working after that person leaves, is removed, or is made a
   member again. On relay 0.3.0, a link stops working only when it expires or reaches its use limit,
   or when the person who made it is banned, which revokes it

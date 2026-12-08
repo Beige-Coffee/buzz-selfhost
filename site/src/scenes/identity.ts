@@ -21,8 +21,11 @@ const NEW_NPUB = "npub1qk3f8w…7x2a";
 const NAK = "https://github.com/fiatjaf/nak";
 
 /**
- * Buzz's first screen: the wordmark on Buzz's chartreuse among its bees, then Create account and Sign
- * in, for a Builderlab account, and Other options. The bees start where OnboardingBees.tsx places them.
+ * Buzz's first screen, as Buzz 1.0.5 drew it: the wordmark on Buzz's chartreuse among its bees, then
+ * Create account and Sign in, for a Builderlab account, and Other options. Since Buzz 1.0.11
+ * (block/buzz-app#4531) the buttons are I'm new to Buzz, I've used Buzz before and Join with an invite
+ * link, which opens the page Other options did; this drawing waits for its redraw. The bees start where
+ * OnboardingBees.tsx places them.
  */
 const BEES = Array.from({ length: 16 }, (_, i) => {
   const n = i + 1;
@@ -267,7 +270,7 @@ export const identityFlows: Flow[] = [
     label: "Set up an identity",
     steps: [
       { k: "Make your key", t: `On your own computer, not the server, install <a href="${NAK}">nak</a>, the open-source Nostr command-line tool, with <code>brew install nak</code>. Then run the command below this click-through. It saves your private key in <code>~/buzz-identity.key</code>, a file only you can read, and it shows only your npub.`, frame: keyScript() },
-      { k: "Choose Other options", t: "On Buzz's first screen, choose <b>Other options</b>. <b>Create account</b> and <b>Sign in</b> are for a Builderlab account. Builderlab is Block's service.", frame: welcome },
+      { k: "Choose Join with an invite link", t: "On Buzz's first screen, choose <b>Join with an invite link</b>. <b>I'm new to Buzz</b> starts a Builderlab account, and <b>I've used Buzz before</b> looks for an identity you already have. Builderlab is Block's service.", frame: welcome },
       { k: "Paste your community's address", t: "Paste your community's address into <b>Community address or invite link</b>. If an admin sent you an invite link, paste the link instead. Then choose <b>Continue</b>.", frame: joinCard(ADDRESS, true) },
       { k: "Use an existing key", t: "On the <b>Connect to your community</b> page, choose <b>Use an existing key</b>. <b>Sign in with Builderlab</b> would sign you in through Block's service.", frame: connect },
       { k: "Drop in your key file", t: "Drop the key file on the page, or choose <b>Browse</b> and pick the file. Check that <b>Public identity</b> shows your npub, then choose <b>Continue with this key</b> and <b>Join</b>. Enter your name under <b>Set up your profile</b>. If Buzz says the community needs an invite, nobody has added your npub yet.", frame: keyImport },
@@ -293,14 +296,14 @@ export const lostFlows: Flow[] = [
       { k: "Ban the old key now", t: "The owner or a moderator opens <b>Settings</b>, <b>Moderation</b>, <b>Communities</b>, chooses the community and bans the old key from <b>Actions</b>. A ban disconnects the key and keeps it out even with a live invite link. On a private network, Kubernetes or a local test, the owner or an admin bans it with the <code>buzz</code> command line instead.", get frame() { return banFrame(); } },
       { k: "Make a new key", t: `On the new device, make a new key with <a href="${NAK}">nak</a>. Don't use the copy you saved. Whoever has the old device has that key too.`, frame: keyScript(NEW_NPUB) },
       { k: "Get a new invite link", t: "An admin makes you a new link on the <b>Invite</b> tab in <b>Membership</b>. They set it to 1 use and to expire after 1 day, then send it to you. Or whoever runs the server can add the npub that nak showed you. The Buzz app can't add an npub itself.", frame: invite("copy", "1 day", "1") },
-      { k: "Sign in with the new key", t: "On the new device's first screen, choose <b>Other options</b>. Paste the new invite link or the community's address, then choose <b>Continue</b>. Choose <b>Use an existing key</b> and drop in the new key file. Save the new key in your password manager and delete the file, as you did the first time. Then pair your phone again. Start your agents again from the new identity.", frame: connect },
+      { k: "Sign in with the new key", t: "On the new device's first screen, choose <b>Join with an invite link</b>. Paste the new invite link or the community's address, then choose <b>Continue</b>. Choose <b>Use an existing key</b> and drop in the new key file. Save the new key in your password manager and delete the file, as you did the first time. Then pair your phone again. Start your agents again from the new identity.", frame: connect },
     ],
   },
   {
     id: "safe",
     label: "The key is safe",
     steps: [
-      { k: "Sign in with the saved copy", t: "On the new device's first screen, choose <b>Other options</b>. Paste the community's address and choose <b>Continue</b>. Then choose <b>Use an existing key</b>.", frame: connect },
+      { k: "Sign in with the saved copy", t: "On the new device's first screen, choose <b>Join with an invite link</b>. Paste the community's address and choose <b>Continue</b>. Then choose <b>Use an existing key</b>.", frame: connect },
       { k: "Paste the saved key", t: "Copy the key from your password manager and paste it into the field. Choose <b>Continue with this key</b>, then <b>Join</b>. You're still a member with the same key. Nobody has to add you again.", frame: keyImport },
       pairAgain,
     ],

@@ -64,7 +64,7 @@ const OWNER_KEY: Ready = {
   key: "It's your identity in Buzz. Your agent makes it with nak and shows its npub, your public ID, which makes you the owner. Save the key in your password manager once you've joined.",
   more: {
     label: "How it works",
-    t: "Your agent makes the key on this computer with <a href=\"https://github.com/fiatjaf/nak\">nak</a>, the open-source Nostr command-line tool, after it asks to install it. The key goes into a file only you can read, and only its npub shows. You join by dropping that file into Buzz. Then copy the key from <b>Settings</b>, <b>Identity</b>, the Buzz ID card’s <b>More options</b> (…), the masked private-key field, then <b>Copy</b> into your private password-manager vault. Verify that the saved entry is recoverable before deleting the file, and clear the copied key from the clipboard. Avoid shared clipboard/history tools. You need the key to use Buzz on another computer. Already have a key in Buzz? Type its npub into the Running on box: choose <b>Copy Buzz ID</b> on the card in <b>Settings</b>, <b>Identity</b> (press ⌘, or Ctrl+, on Windows and Linux). The other way to get a key is a Builderlab account, which is Block's: Block can keep a copy of the key, and creating the account asks for your details. For that, choose <b>Create account</b> on Buzz's first screen. When Buzz asks for a community, quit it, open it again, choose <b>Continue without signing in</b> and choose Copy Buzz ID in Settings, Identity to copy your npub.",
+    t: "Your agent makes the key on this computer with <a href=\"https://github.com/fiatjaf/nak\">nak</a>, the open-source Nostr command-line tool, after it asks to install it. The key goes into a file only you can read, and only its npub shows. You join by dropping that file into Buzz. Then copy the key from <b>Settings</b>, <b>Identity</b>, the Buzz ID card’s <b>More options</b> (…), the masked private-key field, then <b>Copy</b> into your private password-manager vault. Verify that the saved entry is recoverable before deleting the file, and clear the copied key from the clipboard. Avoid shared clipboard/history tools. You need the key to use Buzz on another computer. Already have a key in Buzz? Type its npub into the Running on box: choose <b>Copy Buzz ID</b> on the card in <b>Settings</b>, <b>Identity</b> (press ⌘, or Ctrl+, on Windows and Linux). The other way to get a key is a Builderlab account, which is Block's: Block can keep a copy of the key, and creating the account asks for your details. For that, choose <b>I'm new to Buzz</b> on Buzz's first screen. When Buzz asks for a community, quit it, open it again, choose <b>Continue without signing in</b> and choose Copy Buzz ID in Settings, Identity to copy your npub.",
   },
 };
 // a first connection asks to trust the fingerprint, which an agent's shell can't answer (SKILL.md, SSH to a server)
@@ -131,12 +131,13 @@ const INSTALL: Expect = {
 };
 const JOIN = (d: string): Expect => ({ who: "you", icon: "join", t: "Join from Buzz", d });
 /**
- * Buzz 1.0's first run (block/buzz-app#2579): Other options finds a community by its address, then a
- * self-hosted one offers Use an existing key (an nsec, pasted or a dropped file) or Sign in with
- * Builderlab. Later communities come from the community button's Join a community.
+ * Buzz 1.0's first run (block/buzz-app#2579): Join with an invite link (Other options before 1.0.11,
+ * block/buzz-app#4531) finds a community by its address, then a self-hosted one offers Use an existing
+ * key (an nsec, pasted or a dropped file) or Sign in with Builderlab. Later communities come from the
+ * community button's Join a community.
  */
 const JOIN_IN = (url: string) =>
-  `On Buzz's first screen, choose <b>Other options</b>, paste ${url} and choose <b>Continue</b>. Choose <b>Use an existing key</b>, paste your key or drop its file there, then <b>Continue with this key</b> and <b>Join</b>. With a Builderlab account, choose <b>Sign in with Builderlab</b> instead. Already in a community? It's <b>Join a community</b>, under the community button.`;
+  `On Buzz's first screen, choose <b>Join with an invite link</b>, paste ${url} and choose <b>Continue</b>. Choose <b>Use an existing key</b>, paste your key or drop its file there, then <b>Continue with this key</b> and <b>Join</b>. With a Builderlab account, choose <b>Sign in with Builderlab</b> instead. Already in a community? It's <b>Join a community</b>, under the community button.`;
 const JOIN_AT = (url: string) => JOIN(JOIN_IN(`<code>${url}</code>`));
 const TS_JOIN = JOIN(`Turn Tailscale on. ${JOIN_IN("<code>{{RELAY_URL}}</code>")}`);
 const PHONE = (d: string): Expect => ({ who: "you", icon: "phone", t: "Pair your phone", d, note: "optional" });

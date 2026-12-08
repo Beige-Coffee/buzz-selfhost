@@ -217,8 +217,11 @@ here ran on real infrastructure, a real phone or the released app.
 - **Invites.** 30 days at most, 1 to 10,000 uses or unlimited
   ([limits](https://github.com/block/buzz/blob/744f3946f6fe1ff7a649c132638d5af608900dbd/crates/buzz-core/src/invite.rs#L12)). No route cancels one link at relay 0.3.0. Block added `GET /api/invites` and
   `POST /api/invites/revoke` on main on 2026-11-20 (block/buzz#9680): owners and admins revoke any v2 link,
-  members their own, and v1 links can't be revoked. The Buzz 1.0.7 previews show them in Moderation, Invite
-  links, with a Revoke button. No relay release has it yet (checked 2026-11-24). A ban
+  members their own, and v1 links can't be revoked. Buzz 1.0.9 and later show them in Settings, Community
+  admin, Membership, Links, with a Revoke button (block/buzz-app#3910). On relay 0.3.0 that list doesn't load
+  and Revoke fails. Buzz 1.0.11 adds Never expires under Expires after (#4120); relay 0.3.0 makes a 3-day link
+  instead, which Buzz doesn't show, and Buzz says "This relay can't make permanent links yet. Choose an expiry
+  instead." No relay release has these routes yet (`relay-v0.3.0` is the newest tag, checked 2026-12-08). A ban
   [revokes every link the person made](https://github.com/block/buzz/blob/744f3946f6fe1ff7a649c132638d5af608900dbd/crates/buzz-db/src/store/relay_invite/revocation.rs#L12),
   permanently; removing or demoting them does not.
 - **Owner and relay key.** Each start makes the configured owner the owner and
@@ -539,7 +542,8 @@ Checked in block/buzz-app's source at v0.7.0-preview.248.1, and block/buzz at 74
 - **First run is account-first** (#2579, first in 248.1): Create account and Sign in are for a
   Builderlab account. Other options takes a community's address, then Connect to your community
   offers Sign in with Builderlab or Use an existing key. Buzz makes a new key only through an
-  account.
+  account. Buzz 1.0.11 (#4531) renames the buttons I'm new to Buzz, I've used Buzz before and Join with an
+  invite link, which opens the page Other options did.
 - **Key import** (KeyImport.tsx, key-import.ts): paste the nsec, or drop or browse to a small
   file whose first line is one. Browse lists `.txt`, `.key` and plain-text files only.
 - **One key per computer.** Only Sign out of Buzz removes it. Settings, Identity, Copy private key

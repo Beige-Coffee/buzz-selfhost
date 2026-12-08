@@ -135,11 +135,12 @@ interface string that 1.0.14 no longer has and found each one the guide still na
 again, and Buzz wasn't opened.
 
 Redrawn from 1.0.14's source: the first screen, the private-key page, the Buzz ID card, Membership's
-tabs and the Invite tab's 30-day default. Not redrawn yet: 1.0.14 has no dock, and its Messages
-sidebar starts with a Plugins card, then Solo, Favorites, Team and Direct messages, with a round New
-button at the bottom. The drawings' window still has 1.0.5's dock, sidebar and header, and the line
-under each setup's heading says so. Agent setup's Environment variables and Base instructions, and an
-agent's Auto-compact at row, aren't drawn yet either.
+tabs and the Invite tab's 30-day default. Then the window around the drawings: 1.0.14 has no dock, so
+the header has the community button and the profile picture at its right, and one white sheet below
+holds the sidebar's cards, Plugins, Solo, Favorites, Team and Direct messages, with a round New button
+at the bottom. A plugin's page, such as Agents, keeps that sidebar. Agent setup now draws Environment
+variables and Base instructions, and an agent's panel draws Auto-compact at. The frames were rendered
+from a local build in a headless browser and checked by eye. Buzz itself wasn't opened.
 
 ## Results, 2026-11-23: Buzz 1.0.5's screens
 

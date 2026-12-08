@@ -12,7 +12,9 @@ import { joinCard } from "./joinmock";
 /**
  * Where an agent's instructions go, as Buzz 1.0.5 shows it (captured 2026-11-23): Agents, with a tile
  * for each agent (its picture, name and model), then the agent's own panel beside the list, on its
- * Identity tab: Harness, Model and Thinking, then Instructions. The pictures are from Buzz's own avatar
+ * Identity tab: Harness, Model and Thinking, then Instructions. Buzz 1.0.14 adds Auto-compact at after
+ * Thinking (block/buzz-app src/features/agents/Compaction.tsx, used by each harness's tabs.tsx), and
+ * draws the window around it without the dock (members.ts). The pictures are from Buzz's own avatar
  * packs; the names and the instructions are illustrative (the skill's example, agents.md).
  */
 const tile = (img: string, name: string, tint: string, on = false) =>
@@ -27,6 +29,7 @@ const pane = `<div class="ax-pane">
     <p>Harness<span class="ax-pick">${CLAUDE_MARK}Claude${ti("chevron-down")}</span></p>
     <p>Model<span class="ax-pick">${CLAUDE_MARK}sonnet${ti("chevron-down")}</span></p>
     <p>Thinking<span class="ax-pick">High${ti("chevron-down")}</span></p>
+    <p>Auto-compact at<span class="ax-field">Harness default</span></p>
   </div>
   <p class="ax-lab">Instructions</p>
   <p class="ax-box hot">${INSTRUCTIONS_TEXT}</p>
@@ -48,7 +51,10 @@ const agentsPage = (open: boolean, menu = false) =>
 
 /**
  * Settings, Agent setup, where each harness signs in, as Buzz 1.0.5 shows it (captured 2026-11-23):
- * Harness defaults with Builderlab, Claude, Codex and Goose, then Agent behavior; Claude's own dialog
+ * Harness defaults with Builderlab, Claude, Codex and Goose, then Agent behavior. Buzz 1.0.14 adds
+ * Environment variables between them and Base instructions at the end (block/buzz-app
+ * src/app/AgentSettings.tsx, src/bundled/agents/AgentEnvironment.tsx,
+ * src/features/agents/BaseInstructions.tsx), and the page scrolls to show them. Claude's own dialog
  * (an API key, or the Claude CLI's own sign-in and Refresh) and Goose's (pick a provider). The Codex row
  * is drawn signed in, with the default model the capture showed; signed out it shows Install Codex
  * integration or Log in to Codex (block/buzz-app src/bundled/codex/tabs.tsx). For Keep
@@ -71,11 +77,19 @@ const agentSetup = (spot: "" | "claude" | "goose" | "awake", gooseSet = "") => `
     <p class="as-row">${MK_GOOSE}<b>Goose</b>${gooseSet || `<span class="as-btn${spot === "goose" ? " hot" : ""}">Set up Goose</span>`}</p>
   </div>`
   }
+  <p class="as-h as-hx"><span>Environment variables<small>Variables every local agent on this device starts with.</small></span><span class="as-btn">${ti("plus")}Add variable</span></p>
+  <div class="as-card"><p class="as-none">No variables yet</p></div>
   <p class="as-h">Agent behavior</p>
   <div class="as-card">
     <p class="as-row2"><span><b>Remember mentioned agents</b><small>Keep the same agents selected for your next message in this channel or thread.</small></span><i class="as-tog"></i></p>
     <p class="as-row2"><span><b>Keep this Mac awake</b><small>So agents can keep answering. Closing the lid still puts it to sleep.</small></span><span class="ax-pick${spot === "awake" ? " hot" : ""}">${spot === "awake" ? "Always" : "Off"}${ti("chevron-down")}</span></p>
   </div>
+  ${
+    spot === "awake"
+      ? `<p class="as-h as-hx"><span>Base instructions<small>What Buzz tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text.</small></span></p>
+  <div class="as-card"><p class="as-row"><i class="as-num">1</i><span class="as-bar"></span></p><p class="as-row"><i class="as-num">2</i><span class="as-bar short"></span></p></div>`
+      : ""
+  }
 </section>`;
 const claudeKey = `<div class="mb-dlg as-dlg">
   <div class="mb-dlg-h"><b>${CLAUDE_MARK}Claude</b><span class="mb-x">${ti("x")}</span></div>
@@ -150,7 +164,7 @@ export const agentFlows: Flow[] = [
     label: "An agent you have",
     steps: [
       { k: "Open the agent", t: "In the sidebar, under <b>Plugins</b>, choose <b>Agents</b>. Then choose the agent.", frame: agentsPage(false) },
-      { k: "Write them in Instructions", t: "The agent's panel opens on its <b>Identity</b> tab. Type a few plain sentences in the <b>Instructions</b> box, below Harness, Model and Thinking. Then choose <b>Save</b>.", frame: agentsPage(true) },
+      { k: "Write them in Instructions", t: "The agent's panel opens on its <b>Identity</b> tab. Type a few plain sentences in the <b>Instructions</b> box, below Harness, Model, Thinking and Auto-compact at. Then choose <b>Save</b>.", frame: agentsPage(true) },
     ],
   },
   {
@@ -271,7 +285,7 @@ export const onLaptopFlows: Flow[] = [
     id: "laptop",
     label: "Your laptop",
     steps: [
-      newAgent("Choose <b>Agents</b>, the robot in the dock. Choose <b>New agent</b>, then <b>Create a new agent</b>. In a community with no agents yet, choose <b>Create your first agent</b>."),
+      newAgent("In the sidebar, under <b>Plugins</b>, choose <b>Agents</b>. Choose <b>New agent</b>, then <b>Create a new agent</b>. In a community with no agents yet, choose <b>Create your first agent</b>."),
       { k: "Pick a harness under Local", t: `Open the <b>Harness</b> menu. Pick Claude, Codex or Goose under <b>Local</b>, so the agent runs on this computer. Builderlab, under <b>Remote</b>, is an agent Block hosts. Each harness signs in its own way. See ${HARNESS_LINK}.`, frame: overAgents(createAgentDlg("builderlab", "", "codex")) },
       { k: "Name it and create it", t: "Give the agent a name, and add instructions if you want to. Then choose <b>Create agent</b>.", frame: overAgents(createAgentDlg("codex", "create")) },
       { k: "Keep your Mac awake", t: "Open <b>Settings</b> and choose <b>Agent setup</b>. Under <b>Agent behavior</b>, set <b>Keep this Mac awake</b> to <b>Always</b>. With <b>While agents work</b>, the Mac can sleep after the agents finish, and they stop answering. Closing the lid still puts it to sleep, so keep the lid up and Buzz open. On Linux or Windows, turn off sleep in the system's own settings.", frame: AWAKE },
@@ -300,7 +314,7 @@ export const onHostedFlows: Flow[] = [
     id: "hosted",
     label: "Hosted by Block",
     steps: [
-      newAgent("Choose <b>Agents</b>, the robot in the dock. Choose <b>New agent</b>, then <b>Create a new agent</b>. In a community with no agents yet, choose <b>Create your first agent</b>."),
+      newAgent("In the sidebar, under <b>Plugins</b>, choose <b>Agents</b>. Choose <b>New agent</b>, then <b>Create a new agent</b>. In a community with no agents yet, choose <b>Create your first agent</b>."),
       { k: "Pick Builderlab under Remote", t: "Open the <b>Harness</b> menu and pick <b>Builderlab</b> under <b>Remote</b>. If you're signed out of Builderlab, choose the small <b>Sign in</b> button beside Harness. Buzz opens Builderlab's sign-in in your browser.", frame: overAgents(createAgentDlg("builderlab", "", "builderlab")) },
       { k: "Create it", t: "Pick a model and a thinking level, and add instructions if you want to. Then choose <b>Create agent</b>. Read the introduction Buzz shows, then choose <b>Let's go</b>.", frame: overAgents(createAgentDlg("builderlab", "create")) },
     ],

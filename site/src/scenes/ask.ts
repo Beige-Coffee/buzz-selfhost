@@ -11,8 +11,10 @@ import { BUZZ_ROBOT, TABLER } from "./tabler";
  * channel, at the owner's request (docs/decisions.md, 2026-11-24). The invite is the one the owner gave.
  *
  * A Buzz window open on the channel, with the invite pinned to its corner, then three steps. The window
- * is drawn from Buzz 1.0.6 as it looked on 2026-11-24: the dock, then Activity, Solo, Starred, Team,
- * Forums and Direct messages. The messages are illustrative. The opening screen's flapping bees buzz
+ * is drawn from Buzz 1.0.14 (block/buzz-app desktop-v1.0.14): the header with Search, the community
+ * button and the profile picture, then the sidebar's cards, Plugins, Solo, Favorites, Team and Direct
+ * messages, with the round New button at the foot (members.ts says where each comes from). The messages
+ * are illustrative. The opening screen's flapping bees buzz
  * around it (scenes/swarm.ts). index.html holds a plain invite link for readers without JavaScript.
  */
 
@@ -22,37 +24,34 @@ const CHANNEL = "self-hosting";
 const ISSUES = "https://github.com/Beige-Coffee/buzz-selfhost/issues/new";
 
 const EXTRA: Record<string, string> = {
-  pencil: `<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>`,
-  star: `<path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>`,
   share: `<path d="M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/>`,
 };
 const ic = (n: string) => `<svg class="cm-i" viewBox="0 0 24 24" aria-hidden="true">${EXTRA[n] ?? TABLER[n]}</svg>`;
 const ROBOT = `<svg class="cm-i" viewBox="0 0 24 24" aria-hidden="true">${BUZZ_ROBOT}</svg>`;
 const ARROW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/** Buzz's tile for the buzz community: the bee on chartreuse, as the invite page and the dock show it. */
+/** Buzz's tile for the buzz community: the bee on chartreuse, as the invite page and the community button show it. */
 const TILE = `<span class="cm-tile"><svg viewBox="0 0 466 309" aria-hidden="true"><use href="#bee"/></svg></span>`;
 
 /** Ink and olive bees on the paper backdrop. */
 const BEES = ["#231e1e", "#8d8d2c", "#231e1e", "#d7d72e", "#231e1e", "#8d8d2c"];
 
-/* ── Buzz 1.0.6, open on the channel ── */
+/* ── Buzz 1.0.14, open on the channel ── */
 
 const msg = (av: string, name: string, time: string, body: string) =>
   `<div class="cw-msg"><img src="${av}" alt=""><div><div class="cw-meta"><b>${name}</b><time>${time}</time></div><div class="cw-bub">${body}</div></div></div>`;
 
 const WINDOW = `
   <div class="cw" role="img" aria-label="A Buzz window open on the ${CHANNEL} channel in the buzz community, with a short conversation about pairing a phone. Illustrative.">
-    <div class="cw-top"><span class="cw-lights"><i></i><i></i><i></i></span><span class="cw-nav">${ic("layout-sidebar")}${ic("arrow-left")}${ic("arrow-right")}</span><span class="cw-find">${ic("search")}Search<kbd>⌘K</kbd></span></div>
+    <div class="cw-top"><span class="cw-lights"><i></i><i></i><i></i></span><span class="cw-nav">${ic("layout-sidebar")}${ic("arrow-left")}${ic("arrow-right")}</span><span class="cw-find">${ic("search")}Search<kbd>⌘K</kbd></span><span class="cw-end"><span class="cw-comm">${TILE}</span><img class="cw-me" src="${leo}" alt=""></span></div>
     <div class="cw-body">
-      <div class="cw-dock"><span class="on">${ic("messages")}</span><span>${ic("alarm")}</span><span>${ROBOT}</span><span>${ic("bolt")}</span><span class="cw-comm">${TILE}</span><img class="cw-me" src="${leo}" alt=""></div>
       <aside class="cw-side">
-        <div class="cw-row">${ic("bell")}Activity</div>
-        <div class="cw-sub">Solo</div><div class="cw-row">${ic("pencil")}New chat</div>
-        <div class="cw-row cw-gap">${ic("star")}Starred</div>
-        <div class="cw-sub">Team</div><div class="cw-row on">${ic("hash")}${CHANNEL}</div>
-        <div class="cw-sub">Forums</div>
-        <div class="cw-sub">Direct messages</div>
+        <div class="cw-card"><div class="cw-sub">Plugins</div><div class="cw-row">${ic("bell")}Activity</div><div class="cw-row">${ROBOT}Agents</div></div>
+        <div class="cw-card"><div class="cw-sub">Solo</div></div>
+        <div class="cw-card"><div class="cw-sub">${ic("star-filled")}Favorites</div></div>
+        <div class="cw-card"><div class="cw-sub">Team</div><div class="cw-row on">${ic("hash")}${CHANNEL}</div></div>
+        <div class="cw-card"><div class="cw-sub">Direct messages</div></div>
+        <span class="cw-new">${ic("plus")}</span>
       </aside>
       <section class="cw-main">
         <div class="cw-head"><span class="cw-stack"><img src="${maya}" alt=""><img src="${leo}" alt=""></span>${CHANNEL}</div>

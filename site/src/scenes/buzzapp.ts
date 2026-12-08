@@ -14,11 +14,11 @@ const IC = {
   back: i("arrow-left"),
   forward: i("arrow-right", "off"),
   search: i("search"),
-  // the dock's page icons are drawn at stroke 2.5
-  activity: i("bell", "dk"),
-  msgs: i("messages", "dk"),
-  agents: robot("dk"),
-  plus: i("plus"),
+  // the sidebar's plugin icons are drawn at stroke 2.5
+  activity: i("bell", "pg"),
+  agents: robot("pg"),
+  star: i("star-filled"),
+  plus: i("plus", "md pg"),
   drafts: i("send", "pg"),
   hash: i("hash"),
   huddle: i("headphones"),
@@ -53,15 +53,15 @@ const DIFF = `<div class="b1-diff" aria-label="A code change">
 </div>`;
 
 /**
- * A small Buzz 1.0 window in light mode, the way block/buzz-app draws it as released in
- * v1.0.0: across the top, the sidebar toggle, back and forward, and Search
- * (AppShell.tsx, PageSearch.tsx); down the dock, Messages and Agents, with the community button
- * and the profile picture at its foot (presentation.ts, CommunityPicker.tsx, ProfileButton.tsx); then one
- * white panel, the sidebar joined to the open channel: Activity, All, Solo and Team with New, and the
- * channels (PrimarySidebar.tsx); the channel's members and name, then its huddle, terminal and menu
- * (ChannelHeaderIdentity.tsx); each message as a gray bubble under its author, agents marked with the
- * robot; and the composer's tools under its text. People get round avatars, agents square ones.
- * Illustrative content.
+ * A small Buzz window in light mode, the way block/buzz-app draws it in v1.0.14: across the top, the
+ * sidebar toggle, back and forward, Search, then the community button and the profile picture
+ * (AppShell.tsx, PageSearch.tsx, CommunityPicker.tsx, ProfileButton.tsx); below, one white sheet. On it,
+ * the sidebar's cards in their default order, Plugins, Solo, Favorites, Team and Direct messages
+ * (sidebar-preferences.ts, sidebar-sections.ts), with Plugins cut to Activity and Agents, and the round
+ * New button floating at its foot (MessagesSidebar.module.css); then the open channel, with no line under
+ * its header: its members and name, then its huddle, terminal and menu (ChannelHeaderIdentity.tsx); each
+ * message as a gray bubble under its author, agents marked with the robot; and the composer's tools
+ * under its text. People get round avatars, agents square ones. Illustrative content.
  */
 export function buzzAppHTML(): string {
   const msg = (av: string, agent: boolean, name: string, time: string, body: string) =>
@@ -72,23 +72,16 @@ export function buzzAppHTML(): string {
     <div class="b1-lights" aria-hidden="true"><i></i><i></i><i></i></div>
     <span class="b1-nav">${IC.side}${IC.back}${IC.forward}</span>
     <span class="b1-find">${IC.search}Search<kbd>⌘K</kbd></span>
+    <span class="b1-end"><span class="b1-comm">B</span><span class="b1-me-av"><img src="${AV.leo}" alt=""><i></i></span></span>
   </div>
   <div class="b1-body">
-    <div class="b1-dock">
-      <span class="b1-dk on">${IC.msgs}</span>
-      <span class="b1-dk">${IC.agents}</span>
-      <span class="b1-comm">B</span>
-      <span class="b1-me-av"><img src="${AV.leo}" alt=""><i></i></span>
-    </div>
-    <div class="b1-panel">
       <aside class="b1-side">
-        <div class="b1-row">${IC.activity}Activity</div>
-        <div class="b1-side-top"><div class="b1-seg"><b>All</b><b>Solo</b><b class="on">Team</b></div><span class="b1-new">${IC.plus}</span></div>
-        <div class="b1-sub">Channels</div>
-        <div class="b1-row">${IC.hash}general</div>
-        <div class="b1-row on">${IC.hash}release</div>
-        <div class="b1-row">${IC.hash}design</div>
-        <div class="b1-sub">Direct messages</div>
+        <div class="b1-card"><div class="b1-sub">Plugins</div><div class="b1-row">${IC.activity}Activity</div><div class="b1-row">${IC.agents}Agents</div></div>
+        <div class="b1-card"><div class="b1-sub">Solo</div></div>
+        <div class="b1-card"><div class="b1-sub">${IC.star}Favorites</div></div>
+        <div class="b1-card"><div class="b1-sub">Team</div><div class="b1-row">${IC.hash}general</div><div class="b1-row on">${IC.hash}release</div><div class="b1-row">${IC.hash}design</div></div>
+        <div class="b1-card"><div class="b1-sub">Direct messages</div></div>
+        <span class="b1-new">${IC.plus}</span>
       </aside>
       <section class="b1-main">
         <div class="b1-head"><b><span class="b1-stack"><img src="${AV.maya}" alt=""><img src="${AV.leo}" alt=""></span>release</b><span>${IC.huddle}${IC.terminal}${IC.more}</span></div>
@@ -99,7 +92,6 @@ export function buzzAppHTML(): string {
         </div>
         <div class="b1-compose"><span class="b1-ph">Message #release</span><div class="b1-acts"><span class="b1-tools">${IC.at}${IC.clip}${IC.smile}${IC.mic}${IC.format}</span>${IC.send}</div></div>
       </section>
-    </div>
   </div>
 </div>`;
 }

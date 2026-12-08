@@ -50,7 +50,7 @@
 .cm-fine a { color: inherit; }
 .cm-gh { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 
-/* ── a Buzz 1.0.6 window, drawn small ── */
+/* ── a Buzz 1.0.14 window, drawn small ── */
 .cw { overflow: hidden; border: 1px solid var(--line-2); border-radius: 14px; background: #f2f2f0; box-shadow: var(--shadow-2); color: var(--ink); font-family: var(--sans); letter-spacing: -0.005em; }
 .cw-top { display: flex; align-items: center; gap: 14px; height: 36px; padding: 0 12px; }
 .cw-lights { display: flex; gap: 6px; }
@@ -58,25 +58,28 @@
 .cw-nav { display: flex; gap: 10px; color: var(--ink-3); }
 .cw-nav .cm-i { width: 13px; height: 13px; }
 .cw-find { display: flex; align-items: center; gap: 6px; width: 46%; margin: 0 auto; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 11.5px; color: var(--ink-3); }
+/* the community button and the profile picture, at the header's right */
+.cw-end { display: flex; align-items: center; gap: 9px; }
 .cw-find .cm-i { width: 12px; height: 12px; }
 .cw-find kbd { margin-left: auto; font: 10px var(--mono); }
-.cw-body { display: grid; grid-template-columns: 46px 148px minmax(0, 1fr); height: 360px; }
-.cw-dock { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 12px; }
-.cw-dock > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--ink-2); }
-.cw-dock > span.on { background: var(--chartreuse); color: var(--ink); }
-.cw-dock .cm-i { width: 15px; height: 15px; stroke-width: 2.2; }
-.cw-dock > .cw-comm { margin-top: auto; }
-.cw-comm .cm-tile { width: 26px; height: 26px; border-radius: 8px; }
-.cw-comm .cm-tile svg { width: 16px; height: 11px; }
-.cw-me { width: 24px; height: 24px; border-radius: 50%; background: #fff; }
-.cw-side { padding: 6px 6px 0 2px; font-size: 12px; }
-.cw-row { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 999px; color: var(--ink-2); }
+.cw-comm { display: flex; }
+.cw-comm .cm-tile { width: 22px; height: 22px; border-radius: 7px; }
+.cw-comm .cm-tile svg { width: 14px; height: 9px; }
+.cw-me { width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+/* one white sheet from edge to edge: the sidebar's cards, then the channel on the sheet itself */
+.cw-body { position: relative; display: grid; grid-template-columns: 160px minmax(0, 1fr); height: 360px; border-radius: 14px 14px 0 0; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.cw-side { position: relative; display: flex; flex-direction: column; gap: 5px; padding: 8px 4px 8px 8px; font-size: 12px; }
+.cw-card { padding: 2px 4px 4px; border-radius: 12px; background: #f8f8f6; box-shadow: 0 0 0 1px var(--line); }
+.cw-row { display: flex; align-items: center; gap: 7px; padding: 4px 9px; border-radius: 999px; color: var(--ink-2); }
 .cw-row .cm-i { width: 13px; height: 13px; }
 .cw-row.on { background: rgb(215 215 46 / 80%); color: var(--ink); font-weight: 600; }
-.cw-sub { margin: 10px 9px 3px; font-size: 11px; color: var(--ink-3); }
-.cw-gap { margin-top: 8px; }
-.cw-main { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; margin: 0 8px 8px 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-.cw-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
+.cw-sub { display: flex; align-items: center; gap: 5px; margin: 5px 9px 3px; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.cw-sub .cm-i { width: 10px; height: 10px; }
+/* the round New button, floating over the sidebar's bottom-left corner */
+.cw-new { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 20px -4px rgb(0 0 0 / 16%); color: var(--ink); }
+.cw-new .cm-i { width: 14px; height: 14px; stroke-width: 2.4; }
+.cw-main { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.cw-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; }
 .cw-stack { display: flex; }
 .cw-stack img { width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; background: var(--chip); }
 .cw-stack img + img { margin-left: -7px; }
@@ -110,7 +113,6 @@
 }
 @media (max-width: 560px) {
   .cw-body { grid-template-columns: minmax(0, 1fr); height: 300px; }
-  .cw-dock, .cw-side, .cw-nav, .cw-lights { display: none; }
+  .cw-side, .cw-nav, .cw-lights { display: none; }
   .cw-find { width: auto; flex: 1; }
-  .cw-main { margin: 0 8px 8px; }
 }

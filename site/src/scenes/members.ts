@@ -10,8 +10,8 @@ export const MK_BL = `<span class="as-mk bl">B</span>`;
 
 /**
  * Managing people, as click-throughs of Buzz 1.0's own screens, in light mode: three flows, each
- * starting from the profile menu. Drawn from block/buzz-app: the window with its dock (v1.0.0, #2626:
- * src/app/shell/AppShell.tsx, presentation.ts, ProfileButton.tsx and its .module.css,
+ * starting from the profile menu. Drawn from block/buzz-app: the window as Buzz 1.0.14 draws it, with no
+ * dock (src/app/shell/AppShell.tsx, presentation.ts, ProfileButton.tsx, NewMenu.tsx,
  * src/features/communities/CommunityPicker.tsx, src/shared/styles/globals.css), Settings
  * (src/app/settings-sections.ts), and Membership as v1.0.5 draws it: its Members and Invite tabs, the
  * Invite tab's link, code and choices, the row menu and the confirmations
@@ -26,49 +26,47 @@ const LINK = `https://${HOST}/invite/v2.nOvr6DwA6uV77rW3`;
 export const ti = (name: string) => `<svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true">${name === "robot" ? BUZZ_ROBOT : TABLER[name]}</svg>`;
 const ring = (on: boolean) => (on ? " hot" : "");
 
-/* ── the app: a header with Search, the dock down the left, one white panel ── */
+/* ── the app: a header with Search and, at its right, the community button and your profile picture; one white sheet below ── */
 export const CURSOR = `<svg class="mb-cursor" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4.2-3.9 2.7 6.2 2.6-1.1-2.7-6.1H14z"/></svg>`;
 type Page = "messages" | "agents";
-/** The dock as Buzz 1.0.5 shows it (captured 2026-11-23): Messages, Reminders, Agents and Workflows. */
-const DOCK: [string, string][] = [["messages", "messages"], ["reminders", "alarm"], ["agents", "robot"], ["workflows", "bolt"]];
 /**
- * Messages' sidebar as Buzz 1.0.5 shows it (captured 2026-11-23): the All, Solo and Team tabs with New,
- * then Activity, the Solo section with New chat, and the Team section with its channels and direct messages.
+ * The sidebar as Buzz 1.0.14 draws it: a column of cards on the sheet, in its default order, Plugins,
+ * Solo, Favorites, Team and Direct messages (src/features/relay/sidebar-preferences.ts
+ * workspaceSectionOrder, src/bundled/channels/sidebar-sections.ts). Plugins lists the plugins that are
+ * on, Activity first; only Activity and Agents are drawn, to fit. Team lists the channels. A card with
+ * nothing in it still shows its title, and a card's fold mark shows only under the pointer. The round
+ * New button floats over the sidebar's bottom-left corner (src/bundled/channels/MessagesSidebar.module.css).
+ * A plugin's page, such as Agents, keeps this sidebar with its row picked (src/app/shell/presentation.ts).
  */
-export const sidebar = (open = "release", dms = "") => `<div class="mb-side">
-  <p class="mb-seg"><i><b class="on">All</b><b>Solo</b><b>Team</b></i><span>${ti("plus")}</span></p>
-  <p class="mb-srow">${ti("bell")}Activity</p>
-  <p class="mb-side-s">Solo${ti("chevron-down")}</p>
-  <p class="mb-srow">${ti("plus")}New chat</p>
-  <p class="mb-side-s">Team${ti("chevron-down")}</p>
-  <p class="mb-side-g">Channels</p>
-  ${["general", "release", "design"].map((c) => `<p class="mb-srow${c === open ? " on" : ""}">${ti("hash")}${c}</p>`).join("")}
-  <p class="mb-side-g">Direct messages</p>
-  ${dms}
+export const sidebar = (open = "release", dms = "", page: Page = "messages") => `<div class="mb-side">
+  <div class="mb-card"><p class="mb-side-s">Plugins</p><p class="mb-srow">${ti("bell")}Activity</p><p class="mb-srow${page === "agents" ? " on" : ""}">${ti("robot")}Agents</p></div>
+  <div class="mb-card"><p class="mb-side-s">Solo</p></div>
+  <div class="mb-card"><p class="mb-side-s">${ti("star-filled")}Favorites</p></div>
+  <div class="mb-card"><p class="mb-side-s">Team</p>${["general", "release"].map((c) => `<p class="mb-srow${c === open ? " on" : ""}">${ti("hash")}${c}</p>`).join("")}</div>
+  <div class="mb-card"><p class="mb-side-s">Direct messages</p>${dms}</div>
+  <span class="mb-new">${ti("plus")}</span>
 </div>`;
 const SIDE = sidebar();
+const AGENTS_SIDE = sidebar("", "", "agents");
 /** An open channel, sketched: its members and name, as one button (ChannelHeaderIdentity.tsx), then messages. */
 const CHANNEL = `<p class="mb-chan"><span class="mb-stack"><img src="${maya}" alt=""><img src="${leo}" alt=""></span>release</p><span></span><span></span><span class="short"></span>`;
 /**
- * Buzz's window: back and forward and Search across the top; Messages and Agents down the
- * dock, with the community button and your profile picture at its foot; one white panel for the page.
+ * Buzz 1.0.14's window: across the top, the sidebar toggle, back and forward, Search, then the community
+ * button and your profile picture at the right; below, one white sheet from edge to edge, with the
+ * sidebar's cards on it and the page beside them.
  */
-export const app = (page: Page, main: string, over = "", side = SIDE) => `<div class="mb-app">
+export const app = (page: Page, main: string, over = "", side = page === "agents" ? AGENTS_SIDE : SIDE) => `<div class="mb-app">
   <div class="mb-hd">
     <div class="b1-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    <span class="mb-hd-nav">${page === "messages" ? ti("layout-sidebar") : ""}${ti("arrow-left")}<i>${ti("arrow-right")}</i></span>
+    <span class="mb-hd-nav">${ti("layout-sidebar")}${ti("arrow-left")}<i>${ti("arrow-right")}</i></span>
     <span class="mb-find">${ti("search")}Search<kbd>⌘K</kbd></span>
+    <span class="mb-hd-end"><span class="mb-comm">B</span><span class="mb-me"><img src="${maya}" alt=""><i></i></span></span>
   </div>
-  <div class="mb-dock">
-    ${DOCK.map(([p, icon]) => `<span class="mb-dk${p === page ? " on" : ""}">${ti(icon)}</span>`).join("")}
-    <span class="mb-comm">B</span>
-    <span class="mb-me"><img src="${maya}" alt=""><i></i></span>
-  </div>
-  <div class="mb-panel">${page === "messages" ? side : ""}<div class="mb-main">${main}</div></div>
+  <div class="mb-panel">${side}<div class="mb-main">${main}</div></div>
   ${over}
 </div>`;
 
-/* ── the profile menu: it opens beside your profile picture ── */
+/* ── the profile menu: it opens beside your profile picture, at the top right ── */
 const MENU = `<div class="mb-pmenu">
   <div class="mb-pm-head"><span class="mb-pm-av"><img src="${maya}" alt=""><i></i></span><span><b>Maya</b><em>Online</em></span></div>
   <p class="mb-pm-status">${ti("mood-smile")}Set a status</p>

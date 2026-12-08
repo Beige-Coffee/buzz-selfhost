@@ -35,11 +35,16 @@ agents were reworded, but the four on the site's card still hold. A sweep of eve
 found nothing else the guide named.
 
 The first screen, the private-key page, the Buzz ID card and Membership's tabs were redrawn from 1.0.14's source.
-The window around the drawings (1.0.5's dock, its Messages sidebar and its header) wasn't: three drawings share it,
-and redrawing it without a look at the result risked breaking every frame right before publishing. So the line
-under each setup's heading says "Checked with Buzz 1.0.14. Some drawings still show Buzz 1.0.5's window." until
-that redraw. Agent setup's Environment variables and Base instructions, and an agent's Auto-compact at row, wait
-for it too.
+The window around the drawings (1.0.5's dock, its Messages sidebar and its header) wasn't at first: three drawings
+share it, and redrawing it without a look at the result risked breaking every frame right before publishing. So the
+site went out with "Checked with Buzz 1.0.14. Some drawings still show Buzz 1.0.5's window." under each setup's
+heading.
+
+Later the same day the owner approved the redraw. The window now has no dock: the community button and the
+profile picture are at the header's right, and the sidebar is 1.0.14's cards with the round New button. Agent setup
+gained Environment variables and Base instructions, and an agent's panel gained Auto-compact at. Every frame was
+rendered from a local build and checked before the commit, and the line under each setup's heading is back to
+"Checked with Buzz 1.0.14."
 
 ## Buzz on Umbrel gets its own page (2026-12-01)
 

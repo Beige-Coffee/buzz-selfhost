@@ -551,7 +551,9 @@ Checked in block/buzz-app's source at v0.7.0-preview.248.1, and block/buzz at 74
   Join a community; one set up through Builderlab first asks Sign in or Continue without signing
   in.
 - **The dock** (#2626, from 246.1): Activity, Messages and Agents down the left, the community
-  button and the profile picture at its foot, Search across the top.
+  button and the profile picture at its foot, Search across the top. Gone in 1.0.14: the community
+  button and the profile picture sit at the header's right, and Agents is a row in the sidebar's
+  Plugins card (AppShell.tsx, src/features/relay/sidebar-preferences.ts).
 - **Pairing** ends with Codes match on the computer (#1597).
 - **The `buzz` command line** comes with the app (`Contents/Resources/bin/buzz` on a Mac, built from
   block/buzz e3a0f3d59). The app's own key provider refuses moderation and deletion kinds, so

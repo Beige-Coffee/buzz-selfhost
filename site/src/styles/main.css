@@ -2137,3 +2137,37 @@ img.ax-mark, img.as-mk { display: inline-block; object-fit: contain; stroke: non
 .mb-canvas .pl-in.dim { color: #8b8b8b; }
 .mb .pl-in.hot { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--b1-citrus); }
 .pl-find { justify-self: start; margin-top: 4px; padding: 3px 10px; font-size: 9px; }
+
+/* How do you use a model on your own computer? (agentflow.ts, localFlows): yellow notes beside what to fill in */
+.lm-rel { position: relative; }
+.lm-call { position: absolute; z-index: 8; padding: 5px 9px; border-radius: 9px; background: var(--b1-citrus); box-shadow: 0 4px 14px rgb(24 20 14 / 16%); font-size: 10px; font-weight: 600; line-height: 1.2; color: #0f0f0f; white-space: nowrap; }
+.lm-call::after { content: ""; position: absolute; border: 6px solid transparent; }
+.lm-call.l::after { top: 50%; left: -6px; margin-top: -6px; border-left: 0; border-right-color: var(--b1-citrus); }
+.lm-call.r::after { top: 50%; right: -6px; margin-top: -6px; border-right: 0; border-left-color: var(--b1-citrus); }
+.lm-call.t::after { left: 22px; top: -6px; border-top: 0; border-bottom-color: var(--b1-citrus); }
+.lm-call.b::after { left: 50%; bottom: -6px; margin-left: -6px; border-bottom: 0; border-top-color: var(--b1-citrus); }
+.lm-tw { position: absolute; left: 50%; top: 44%; width: 470px; transform: translate(-50%, -50%); }
+.mb .lm-tw .id-term { position: relative; left: auto; top: auto; width: auto; transform: none; }
+.lm-tw .id-term pre { font-size: 12px; }
+.lm-tw .id-term .o { color: rgb(255 255 255 / 55%); }
+.mb .lm-dlg .as-foot { margin-top: 14px; }
+.mb-canvas .lm-in { position: relative; min-height: 23px; margin-top: 3px; padding: 5px 10px; box-sizing: border-box; border-radius: 999px; background: #f3f3f4; font-size: 9.5px; }
+.lm-mwrap { position: relative; display: inline-flex; }
+.lm-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 3; display: grid; width: 108px; padding: 4px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #ececec, 0 8px 22px rgb(0 0 0 / 14%); font-size: 9px; color: #0f0f0f; }
+.lm-menu.lm-sub { top: 0; right: calc(100% + 4px); width: 82px; }
+.lm-mi { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; border-radius: 6px; }
+.lm-mi.sel { background: #f3f3f4; }
+.lm-mi .tb-i { width: 8px; height: 8px; }
+.mb .lm-shade2 { z-index: 5; }
+.mb .lm-custom { z-index: 6; }
+.mb-canvas .lm-custom .lm-in { margin-top: 12px; font-size: 10px; }
+.lm-desk { position: absolute; inset: 0; }
+.lm-desk .mb-app { top: 32px; }
+.lm-mbar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 10px; background: rgb(255 255 255 / 88%); box-shadow: 0 1px 0 #e3e3e5; font-size: 10px; }
+.lm-mbar b, .lm-mbar span { padding: 2px 7px; border-radius: 5px; font-weight: 400; }
+.lm-mbar b { font-weight: 700; }
+.lm-mbar b.on { background: #e3e3e5; }
+.lm-appmenu { position: absolute; top: 22px; left: 10px; z-index: 6; width: 168px; padding: 4px; border-radius: 8px; background: rgb(250 250 250 / 97%); box-shadow: 0 0 0 1px #dedede, 0 10px 30px rgb(0 0 0 / 18%); font-size: 10px; }
+.mb-canvas .lm-appmenu p { display: flex; justify-content: space-between; padding: 3px 8px; border-radius: 5px; }
+.lm-appmenu kbd { font: inherit; color: #8b8b8b; }
+.lm-appmenu hr { margin: 3px 6px; border: 0; border-top: 1px solid #e3e3e5; }

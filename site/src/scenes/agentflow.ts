@@ -57,7 +57,7 @@ const agentsPage = (open: boolean, menu = false) =>
 const MK_CODEX = `<img class="as-mk" src="${codexMark}" alt="">`;
 const MK_GOOSE = `<img class="as-mk" src="${gooseMark}" alt="">`;
 const setupNav = communityNav("Agent setup", false);
-const agentSetup = (spot: "" | "claude" | "goose" | "awake") => `<section class="mb-page as-page">
+const agentSetup = (spot: "" | "claude" | "goose" | "awake", gooseSet = "") => `<section class="mb-page as-page">
   ${
     spot === "awake"
       ? ""
@@ -67,7 +67,7 @@ const agentSetup = (spot: "" | "claude" | "goose" | "awake") => `<section class=
     <p class="as-row">${MK_BL}<b>Builderlab</b><span class="as-btn">Edit configuration</span></p>
     <p class="as-row">${CLAUDE_MARK}<b>Claude</b><span class="as-btn${spot === "claude" ? " hot" : ""}">Add Claude API key</span></p>
     <p class="as-row">${MK_CODEX}<b>Codex</b><span class="as-def">Default model<span class="ax-pick">${MK_CODEX}GPT-6.2-Sol · Default <em>Automatic</em>${ti("chevron-down")}</span></span></p>
-    <p class="as-row">${MK_GOOSE}<b>Goose</b><span class="as-btn${spot === "goose" ? " hot" : ""}">Set up Goose</span></p>
+    <p class="as-row">${MK_GOOSE}<b>Goose</b>${gooseSet || `<span class="as-btn${spot === "goose" ? " hot" : ""}">Set up Goose</span>`}</p>
   </div>`
   }
   <p class="as-h">Agent behavior</p>
@@ -112,7 +112,7 @@ export const harnessFlows: Flow[] = [
  * no note. The Harness menu from the same capture: Builderlab under Remote, then Claude, Codex and Goose
  * under Local. The menu opens above the picker, as it did there.
  */
-type Harness = "builderlab" | "codex";
+type Harness = "builderlab" | "codex" | "goose";
 const HARNESS_MENU = (hot: Harness) => `<span class="ax-hmenu">
   <span class="ax-hmenu-g">Remote</span>
   <span class="ax-hmenu-i sel${hot === "builderlab" ? " hot" : ""}">${MK_BL}Builderlab${ti("check")}</span>
@@ -121,16 +121,16 @@ const HARNESS_MENU = (hot: Harness) => `<span class="ax-hmenu">
   <span class="ax-hmenu-i${hot === "codex" ? " hot" : ""}">${MK_CODEX}Codex</span>
   <span class="ax-hmenu-i">${MK_GOOSE}Goose</span>
 </span>`;
-const createAgentDlg = (harness: Harness, spot: "" | "instructions" | "create", menu?: Harness) => `<div class="mb-shade"></div>
+const createAgentDlg = (harness: Harness, spot: "" | "instructions" | "create", menu?: Harness, note = "") => `<div class="mb-shade"></div>
 <div class="mb-dlg ax-new">
   <div class="mb-dlg-h"><b>Create agent</b><span class="mb-x">${ti("x")}</span></div>
   <div class="ax-new-hero"><span class="ax-new-pics">${[ops, reviewer, ops, reviewer, ops, reviewer, ops, reviewer].map((src) => `<img src="${src}" alt="">`).join("")}</span></div>
   <p class="ax-lab">Name</p>
   <p class="ax-new-in">Ops</p>
   <div class="ax-rows">
-    <p>Harness<span class="ax-pick${menu ? " open" : ""}">${harness === "builderlab" ? `${MK_BL}Builderlab` : `${MK_CODEX}Codex`}${ti("chevron-down")}</span>${menu ? HARNESS_MENU(menu) : ""}</p>
-    <p>Model<span class="ax-pick">${harness === "builderlab" ? "Kimi K3.1 Pro" : `${MK_CODEX}GPT-6.2-Sol · Default`}${ti("chevron-down")}</span></p>
-    <p>Thinking<span class="ax-pick">${harness === "builderlab" ? "High" : "Low · Default"}${ti("chevron-down")}</span></p>
+    <p${note ? ` class="lm-rel"` : ""}>Harness<span class="ax-pick${menu ? " open" : ""}">${harness === "builderlab" ? `${MK_BL}Builderlab` : harness === "goose" ? `${MK_GOOSE}Goose` : `${MK_CODEX}Codex`}${ti("chevron-down")}</span>${menu ? HARNESS_MENU(menu) : ""}${note}</p>
+    <p>Model<span class="ax-pick">${harness === "builderlab" ? "Kimi K3.1 Pro" : harness === "goose" ? "qwen3:4b · Default" : `${MK_CODEX}GPT-6.2-Sol · Default`}${ti("chevron-down")}</span></p>
+    <p>Thinking<span class="ax-pick">${harness === "builderlab" ? "High" : harness === "goose" ? "Default" : "Low · Default"}${ti("chevron-down")}</span></p>
   </div>
   ${harness === "builderlab" ? `<p class="ax-note">Runs on your Builderlab account. Usage and billing are at <u>app.builderlab.xyz</u>.</p>` : ""}
   <p class="ax-lab">Instructions <em>Optional</em></p>
@@ -302,6 +302,101 @@ export const onHostedFlows: Flow[] = [
       newAgent("Choose <b>Agents</b>, the robot in the dock. Choose <b>New agent</b>, then <b>Create a new agent</b>. In a community with no agents yet, choose <b>Create your first agent</b>."),
       { k: "Pick Builderlab under Remote", t: "Open the <b>Harness</b> menu and pick <b>Builderlab</b> under <b>Remote</b>. If you're signed out of Builderlab, choose the small <b>Sign in</b> button beside Harness. Buzz opens Builderlab's sign-in in your browser.", frame: overAgents(createAgentDlg("builderlab", "", "builderlab")) },
       { k: "Create it", t: "Pick a model and a thinking level, and add instructions if you want to. Then choose <b>Create agent</b>. Read the introduction Buzz shows, then choose <b>Let's go</b>.", frame: overAgents(createAgentDlg("builderlab", "create")) },
+    ],
+  },
+];
+
+/* ── How do you use a model on your own computer? (localFlows) ── */
+/**
+ * Drawn from Buzz 1.0.11 with Goose 1.61.0, as tested on 2026-12-08 on a test community: Qwen3 4B served by
+ * Ollama 0.40.21 and by llama.cpp's llama-server, and both posted replies. Goose's settings show the fields
+ * that matter (the OpenAI provider also has a help line under API key and a Base path field). Goose's Default
+ * model menu groups Ollama's models by family. Buzz's app menu is drawn with the items the app lists, less
+ * the ones macOS hides until you hold Option. A yellow note beside a field says what to put there.
+ */
+const note = (text: string, arrow: "l" | "r" | "t" | "b", at: string) => `<span class="lm-call ${arrow}" style="${at}">${text}</span>`;
+/** A terminal, with a note under it. */
+const term = (lines: string, below: string) =>
+  `<div class="lm-tw"><div class="id-term"><p class="id-term-h"><i></i><i></i><i></i><span>your computer</span></p><pre>${lines}</pre></div>${below}</div>`;
+const OLLAMA_TERM = term(
+  `<span class="p">$</span> ollama pull qwen3:4b
+<span class="p">$</span> OLLAMA_CONTEXT_LENGTH=<b>32768</b> ollama serve
+<span class="o">Listening on 127.0.0.1:11434</span>`,
+  note("Buzz needs a context of 32,768 or more", "t", "left: 176px; top: calc(100% + 12px)"),
+);
+const LLAMA_TERM = term(
+  `<span class="p">$</span> llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M \\
+    -c <b>32768</b> --port 8080
+<span class="o">listening on http://127.0.0.1:8080</span>`,
+  note("Buzz needs a context of 32,768 or more", "t", "left: 24px; top: calc(100% + 12px)"),
+);
+/** A field in Goose's settings, with a note beside it. */
+const field = (label: string, value: string, side = "", hot = false) =>
+  `<p class="as-lab">${label}</p><p class="lm-in${hot ? " hot" : ""}${value ? "" : " empty"}">${value}${side ? note(side, "l", "left: calc(100% + 14px); top: 50%; transform: translateY(-50%)") : ""}</p>`;
+const gooseDlg = (provider: "ollama" | "openai") => `<div class="mb-dlg as-dlg lm-dlg">
+  <div class="mb-dlg-h"><b>${MK_GOOSE}Goose</b><span class="mb-x">${ti("x")}</span></div>
+  <p class="as-lab">Provider</p>
+  <p class="as-sel">${provider === "ollama" ? "Ollama" : "OpenAI"}${ti("chevron-down")}</p>
+  ${
+    provider === "ollama"
+      ? field("Host", "http://localhost:11434", "Ollama's address", true) + field("Timeout (optional)", "600")
+      : field("API key (optional)", "", "Leave it empty") + field("Base URL (optional)", "") + field("Host", "http://localhost:8080", "No /v1 at the end", true)
+  }
+  <div class="as-foot"><span class="mb-btn">Close</span><span class="mb-btn dark">Save defaults</span></div>
+</div>`;
+/** Goose's row once it's set up: its Default model menu, open on Ollama's models. */
+const GOOSE_MODELS = `<span class="as-def">Default model<span class="lm-mwrap"><span class="ax-pick">qwen3${ti("chevron-down")}</span>
+  <span class="lm-menu"><span class="lm-mi sel">Qwen${ti("chevron-right")}</span><span class="lm-mi">Edit configuration</span>
+    <span class="lm-menu lm-sub"><span class="lm-mi">qwen3:0.6b</span><span class="lm-mi lm-rel hot">qwen3:4b${note("The models Ollama has", "t", "left: -8px; top: calc(100% + 12px)")}</span></span>
+  </span></span></span><span class="as-btn">Voice settings</span>`;
+const CUSTOM_MODEL = `<div class="mb-shade lm-shade2"></div>
+<div class="mb-dlg small lm-custom">
+  ${note("The model's name on your server", "b", "left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%)")}
+  <div class="mb-dlg-h"><b>Custom model</b><span class="mb-x">${ti("x")}</span></div>
+  <p class="lm-in hot">Qwen/Qwen3-4B-GGUF:Q4_K_M</p>
+  <div class="mb-alert-b"><span class="mb-btn">Cancel</span><span class="mb-btn dark">Use model</span></div>
+</div>`;
+/** You ask the agent in a direct message, and it answers. */
+const localChat = (over = "") =>
+  app(
+    "messages",
+    `<div class="ax-chan">
+    <p class="ax-chan-h">${ti("robot")}Ops</p>
+    <div class="ax-msg"><img src="${maya}" alt=""><div><b>Maya <time>10:12</time></b><p>What's the capital of France? Answer in one sentence.</p></div></div>
+    <div class="ax-msg"><img class="sq" src="${ops}" alt=""><div><b>Ops <i>Agent</i> <time>10:13</time></b><p><span class="lm-rel">The capital of France is Paris.${over ? "" : note("The first reply can take a minute or two", "t", "left: -8px; top: calc(100% + 12px)")}</span></p></div></div>
+    <p class="ax-comp">Message Ops</p>
+  </div>`,
+    over,
+    sidebar("", `<p class="mb-srow on">${ti("robot")}Ops</p>`),
+  );
+/** Buzz's app menu, over the window. */
+const QUIT = `<div class="lm-desk">${localChat(" ")}</div>
+<div class="lm-mbar"><b class="on">Buzz</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+<div class="lm-appmenu"><p>About Buzz</p><p>Check for Updates…</p><hr><p>Settings…<kbd>⌘,</kbd></p><hr><p>Services</p><hr><p>Hide Buzz<kbd>⌘H</kbd></p><p>Hide Others<kbd>⌥⌘H</kbd></p><hr><p class="lm-rel hot">Quit Buzz<kbd>⌘Q</kbd>${note("Then open Buzz again", "l", "left: calc(100% + 16px); top: 50%; transform: translateY(-50%)")}</p></div>`;
+const NEW_GOOSE = overAgents(createAgentDlg("goose", "create", undefined, note("Goose, under Local", "r", "right: calc(100% + 28px); top: 50%; transform: translateY(-50%)")));
+const MESSAGE_IT = { k: "Message it", t: "Send the agent a message, in a direct message or a new chat. The first reply can take a minute or two, because the model reads all of Buzz's prompt.", frame: localChat() };
+
+export const localFlows: Flow[] = [
+  {
+    id: "ollama",
+    label: "Ollama",
+    steps: [
+      { k: "Start Ollama", t: "Download a model that supports tool calling, then start Ollama with a context of 32,768 tokens or more. Buzz's prompt is about 16,000 tokens, and Ollama's default is often 4,096. If you use the Ollama app, set the context length slider in its settings instead.", frame: OLLAMA_TERM },
+      { k: "Point Goose at Ollama", t: "In Buzz, open <b>Settings</b>, then <b>Agent setup</b>. On the Goose row, choose <b>Set up Goose</b>. Pick <b>Ollama</b>, type <code>http://localhost:11434</code> in <b>Host</b>, and choose <b>Save defaults</b>. If Goose is set up already, choose <b>Edit configuration</b> in its <b>Default model</b> menu.", frame: settingsModal(setupNav, agentSetup(""), gooseDlg("ollama")) },
+      { k: "Pick the model", t: "Goose's <b>Default model</b> menu now lists the models Ollama has. Pick the one you downloaded.", frame: settingsModal(setupNav, agentSetup("", GOOSE_MODELS)) },
+      { k: "Create the agent", t: "Choose <b>Agents</b>, then <b>New agent</b> and <b>Create a new agent</b>. In <b>Harness</b>, pick <b>Goose</b> under <b>Local</b>. Give the agent a name and choose <b>Create agent</b>.", frame: NEW_GOOSE },
+      MESSAGE_IT,
+    ],
+  },
+  {
+    id: "openai",
+    label: "llama.cpp or another server",
+    steps: [
+      { k: "Start the server", t: "Start llama.cpp's <code>llama-server</code> with a context of 32,768 tokens or more. Any server with an OpenAI-style API works the same way.", frame: LLAMA_TERM },
+      { k: "Point Goose at the server", t: "In Buzz, open <b>Settings</b>, then <b>Agent setup</b>, and set up Goose with <b>OpenAI</b> as the provider. Leave <b>API key</b> empty. In <b>Host</b>, type the server's address without <code>/v1</code>. Choose <b>Save defaults</b>.", frame: settingsModal(setupNav, agentSetup(""), gooseDlg("openai")) },
+      { k: "Quit and reopen Buzz", t: "In the <b>Buzz</b> menu, choose <b>Quit Buzz</b>. Then open Buzz again. A Goose that's already running keeps the old Host.", frame: QUIT },
+      { k: "Name the model", t: "Create the agent with Goose, as for Ollama. If its <b>Model</b> menu doesn't list your model, choose <b>Custom model</b>. Type the model's name as your server gives it, and choose <b>Use model</b>.", frame: overAgents(createAgentDlg("goose", "") + CUSTOM_MODEL) },
+      MESSAGE_IT,
     ],
   },
 ];

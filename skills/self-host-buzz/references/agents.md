@@ -95,6 +95,15 @@ Who the agent works for decides which account to use:
   [OpenAI](https://help.openai.com/en/articles/5722486)).
 - **To keep what the agent reads off any provider's servers,** use Goose with a model on your own
   computer through Ollama. The model has to support tool calling.
+  In Settings, Agent setup, set up Goose with the server that runs the model: Ollama with Host
+  `http://localhost:11434`, or, for llama.cpp and other servers with an OpenAI-style API, OpenAI
+  with no key and Host set to the server's address without `/v1`, such as `http://localhost:8080`.
+  If the agent's Model menu doesn't list the model, choose Custom model. Give the model a context of
+  32,768 tokens or more (`OLLAMA_CONTEXT_LENGTH=32768 ollama serve`, `llama-server -c 32768`):
+  Buzz's prompt is about 16,000 to 18,000 tokens, and a smaller context cuts it without an error.
+  Quit and reopen Buzz after you change Host, because a running Goose keeps the old one. With Buzz
+  1.0.11, Qwen3 4B replied and Qwen3 0.6B never did: a reply posts only when the model calls Buzz's
+  send tool.
 
 Buzz uses Claude Code's own sign-in whenever `claude auth status` reports one, and asks for a key only
 without it, according to

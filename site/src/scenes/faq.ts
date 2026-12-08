@@ -1,6 +1,6 @@
 import skill from "virtual:skill-steps";
 import { linkButton } from "../lib/permalink";
-import { agentFlows, harnessFlows, onHostedFlows, onLaptopFlows, onStayFlows, remoteFlows } from "./agentflow";
+import { agentFlows, harnessFlows, localFlows, onHostedFlows, onLaptopFlows, onStayFlows, remoteFlows } from "./agentflow";
 import { agentQuestions, remotePrompt, showPlace, useExampleInstructions } from "./agents";
 import { identityFlows, lostFlows, pairFlows } from "./identity";
 import { leakFlows, moderationFlows } from "./moderation";
@@ -89,6 +89,7 @@ const CLICK_THROUGHS: Record<string, Flow[]> = {
   "on-stay": onStayFlows,
   "on-hosted": onHostedFlows,
   harness: harnessFlows,
+  local: localFlows,
   moderate: moderationFlows,
   leak: leakFlows,
   plugin: pluginFlows,

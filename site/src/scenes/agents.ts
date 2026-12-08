@@ -162,7 +162,7 @@ const ACCOUNTS = `<div class="fq-vis ac-grid">${[
   acct("blue", "user", "A plan is for one person", `A personal plan such as Claude Pro or Max, or ChatGPT Plus or Pro, is for its owner's own use. <a href="https://www.anthropic.com/legal/consumer-terms">Anthropic's</a> and <a href="https://openai.com/policies/terms-of-use/">OpenAI's</a> terms don't let you make your account available to anyone else. For an agent that other people can ask, use an API key with a spending limit. <a href="https://learn.chatgpt.com/docs/auth">OpenAI</a> also recommends an API key for anything that runs on its own.`),
   acct("amber", "alarm", "Plans have usage limits", "Most of Claude's and ChatGPT's plans have limits that reset every few hours or every week. When an agent reaches one, it can't do more work until the limit resets, unless you buy more usage. An API key has no plan limit, and you pay for each request."),
   acct("rose", "eye", "Some plans train on your data", `Claude Pro and Max and ChatGPT Plus and Pro can use your conversations to train models, the agent's included, unless you turn that off. Turn it off in Claude's privacy settings, or in ChatGPT under Data controls. Team, Business and Enterprise plans and API keys don't train on your data by default (<a href="https://code.claude.com/docs/en/data-usage">Anthropic</a>, <a href="https://help.openai.com/en/articles/5722486">OpenAI</a>).`),
-  acct("green", "device-desktop", "A model on your own computer", "To keep what the agent reads off any provider's servers, use Goose with a model on your own computer through Ollama. The model has to support tool calling."),
+  acct("green", "device-desktop", "A model on your own computer", `To keep what the agent reads off any provider's servers, use Goose with a model on your own computer through Ollama. The model has to support tool calling. See ${go("agent-local", "how to set it up")}.`),
 ].join("")}</div>`;
 
 /* ── How do you keep an agent always online? ── */
@@ -281,6 +281,21 @@ const SYMPTOMS = () => `<div class="ga-fold-wrap"><details class="ga-fold" id="a
   <div class="fq-vis ga-sym">${skill.agents.symptoms.map(([s, f]) => `<div class="ga-sym-row"><b>${icon("alert")}<span>${s}</span></b><p>${f}</p></div>`).join("")}</div>
 </details></div>`;
 
+/**
+ * When an agent on a local model never answers: what a test on Buzz 1.0.11 found (2026-12-08, Qwen3 0.6B and
+ * 4B through Ollama 0.40.21 and llama.cpp). Buzz's prompt was 15,757 to 18,216 tokens. With Ollama's
+ * 4,096-token default it was cut to 2,050 and nothing posted. A reply posts only through Buzz's send tool.
+ */
+const LOCAL_FIXES: [string, string][] = [
+  ["It never replies", "Give the model a context of 32,768 tokens or more. Buzz sends a prompt of about 16,000 to 18,000 tokens with every message, and a smaller context cuts it, with no error. Ollama's default is 4,096 tokens on a computer with less than 24 GB of GPU memory, a 24 GB Mac included."],
+  ["It still never replies", "The model has to call Buzz's send tool. A reply written as plain text never reaches the chat. Use a bigger model: in the test, Qwen3 4B posted 4 of 5 replies and Qwen3 0.6B posted none. Then start a fresh chat, because in a chat full of failed turns the model tends to repeat them."],
+  ["It replies with Resource not found (404)", "Goose reached the wrong server, or a server without that model. The error lists the models the server has. Check the model's name and that Host has no <code>/v1</code>. After you change Host, quit and reopen Buzz."],
+  ["A reply takes minutes", "The model reads all of Buzz's prompt for every message, and Goose names a new chat before its first reply. With Qwen3 4B on an M4 Pro Mac, replies took 25 seconds to 2 minutes."],
+];
+const LOCAL_FOLD = `<div class="ga-fold-wrap"><details class="ga-fold" id="agent-local-fixes"><summary>If it never answers</summary>
+  <div class="fq-vis ga-sym">${LOCAL_FIXES.map(([s, f]) => `<div class="ga-sym-row"><b>${icon("alert")}<span>${s}</span></b><p>${f}</p></div>`).join("")}</div>
+</details></div>`;
+
 const WARN = `<div class="ga-warn" id="agent-remote-proof">${icon("alert")}<p><b>You can't take back an ownership proof.</b>${linkButton("#agent-remote-proof", "Copy a link to this part")} The proof never expires. It isn't tied to one community. Whoever holds the agent's key and the proof can act as your agent. Your own Buzz agents also take requests from it. Keep the agent's key on the agent's server. Make a proof only for a key you made yourself. To cut the agent off, delete its key on the server. If the key may have leaked, ${go("moderate", "ban it")}, and ask the admins of your other communities to ban it too, because the proof works in all of them.</p></div>`;
 
 export function agentQuestions({ rec, note, ct }: AnswerKit) {
@@ -320,6 +335,23 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
         note("A Claude agent's commands can read its API key, because Buzz hands the key to Claude Code. Give it a key of its own with a spending limit.") +
         note("You pick each agent's harness in Create agent, or later on the agent's Identity tab. Leave Model and Thinking on their defaults until you have a reason to change them. A higher Thinking level takes longer and uses more of your limit or budget.") +
         note("Block doesn't recommend one harness or model over another in its README or its help and support pages."),
+    },
+    {
+      id: "agent-local",
+      icon: "device-desktop",
+      q: "How do you use a model on your own computer?",
+      a: () =>
+        rec("Buzz runs a model on your own computer through the Goose harness. A server such as Ollama or llama.cpp runs the model, and you point Goose at it. Buzz 1.0 has no setting called OpenAI-compatible. For a server with an OpenAI-style API, pick OpenAI as Goose's provider and change its Host.", [
+          ["Ollama", "Pick Ollama as the provider, with Host <code>http://localhost:11434</code>. Start Ollama with a bigger context: <code>OLLAMA_CONTEXT_LENGTH=32768 ollama serve</code>, or the context length slider in the Ollama app's settings."],
+          ["llama.cpp and other OpenAI-style servers", "Pick OpenAI, leave the key empty, and put the server's address in Host without <code>/v1</code>, such as <code>http://localhost:8080</code>. Start llama.cpp's server with <code>-c 32768</code>."],
+          ["LM Studio, Lemonade or Llama Swap", "Goose has a provider for each. Pick it, and check that its Host matches your server."],
+        ], "How it works") +
+        part("agent-local-steps", "Step by step") +
+        ct("local") +
+        note("Pick a model that supports tool calling. Buzz's replies go out through a tool, so a model without tools never answers. Qwen3 4B worked in a test, and Qwen3 0.6B didn't.") +
+        note("After you change Goose's provider or Host, quit and reopen Buzz. A Goose that's already running keeps the old setting.") +
+        note("What the agent reads stays on your computer. Its messages still go through your community's relay, like everyone's.") +
+        LOCAL_FOLD,
     },
     {
       id: "agent-on",

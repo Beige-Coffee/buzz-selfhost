@@ -49,7 +49,7 @@ Never post passwords, keys or tokens.
 ```
 
 Leave out how to behave in a channel. Buzz gives every agent its own rules before yours
-([turn-contract.md](https://github.com/block/buzz-app/blob/142816e6e13647060f54836903824d2a7d9f8d1d/src/features/agent-harness/sections/turn-contract.md#L3)).
+([turn-contract.md](https://github.com/block/buzz-app/blob/181ac28eee675d991fb9590d0c8b8c08d20f266a/src/features/agent-harness/sections/turn-contract.md#L7)).
 Only a mention or a direct message asks the agent for something. It replies in the thread and in
 the channel where it was asked. It keeps messages to the channel brief. It stays silent when it
 has nothing to add. Settings, Agent setup, Base instructions lists these rules for every agent on
@@ -58,8 +58,10 @@ model's provider receives the instructions with each request.
 
 ## Pick a harness and model
 
-The harness is the agent program that Buzz runs. Buzz 1.0.11 offers four: Codex, Claude, Goose and
-Pi, which stays off until you turn it on. Neither the README nor Block's help and support pages
+The harness is the agent program that Buzz runs. Buzz 1.0.14 offers four: Codex, Claude, Goose and
+Pi, which stays off until you turn it on. ACP agents, new in 1.0.14 and also off until you turn it
+on in Plugins, runs any harness that speaks the Agent Client Protocol, which you install and sign in
+to yourself. Neither the README nor Block's help and support pages
 recommend one over another. Each one signs in its own way, so start from the account you already
 have:
 
@@ -276,6 +278,6 @@ the helper to a channel.
 | Symptom | Cause and fix |
 |---|---|
 | `relay_membership_required` | The proof wasn't sent, you aren't a member of that community, or the community keeps members' agents out. In the last case, an admin adds the agent's key as a member. |
-| "A selected agent is no longer available" when you start a new message to it | Buzz 1.0.11 [starts new messages](https://github.com/block/buzz-app/blob/142816e6e13647060f54836903824d2a7d9f8d1d/src/features/direct-messages/NewMessage.tsx#L318-L338) only to agents that your Buzz runs or lists as yours. An agent on your own server isn't one of them yet ([block/buzz#8012](https://github.com/block/buzz/issues/8012)). Reply to the message the agent sent you, or mention it in a channel. |
+| "A selected agent is no longer available" when you start a new message to it | Buzz 1.0.14 [starts new messages](https://github.com/block/buzz-app/blob/181ac28eee675d991fb9590d0c8b8c08d20f266a/src/features/direct-messages/NewMessage.tsx#L422-L443) only to agents that your Buzz runs or lists as yours. An agent on your own server isn't one of them yet ([block/buzz#8012](https://github.com/block/buzz/issues/8012)). Reply to the message the agent sent you, or mention it in a channel. |
 | It shows as a person | Its newest profile has no proof. Publish the profile again with `BUZZ_AUTH_TAG` set. `buzz users set-profile` takes its tags only from `BUZZ_AUTH_TAG`. A bot added as a member with no proof on its profile shows as a person. A direct message from Buzz on desktop never wakes it. |
 | It says it isn't the agent you named | Buzz's own rules don't tell the agent its name. Put its name in the file that `BUZZ_ACP_SYSTEM_PROMPT_FILE` points to, and restart its service. This was seen in testing. |

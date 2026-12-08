@@ -240,7 +240,7 @@ const after = (mode: Mode): Step[] => [
     part: "After it's live",
     title: "Join your community",
     text: "Choose <b>Open in Buzz</b>, and Buzz opens <b>Join a community</b> with the address filled in. Choose <b>Continue</b> twice, then <b>Publish profile &amp; open</b>.",
-    note: "Join as the identity whose public ID you pasted as the owner. If Buzz doesn't open, click the community button at the bottom left of Buzz, choose Join a community, and paste the address.",
+    note: "Join as the identity whose public ID you pasted as the owner. If Buzz doesn't open, click the community button at the top right of Buzz, choose Join a community, and paste the address.",
     img: `${mode}-join`,
     alt: "The live page's next steps on Join your community, with Open in Buzz and the setup page's drawing of Buzz's Join a community menu.",
   },
@@ -250,7 +250,7 @@ const after = (mode: Mode): Step[] => [
     text: "In Buzz, open <b>Settings</b>. Under <b>Community admin</b>, choose <b>Membership</b>, then the <b>Invite</b> tab, and choose <b>Copy link</b>.",
     note:
       (mode === "private" ? "Each member also needs Tailscale on every device and access to your Tailscale network. " : "") +
-      "A link works for 3 days with no limit on uses unless you change it. To invite one person, set <b>Max uses</b> to <b>1 use</b> first.",
+      "A link works for 30 days with no limit on uses unless you change it. To invite one person, set <b>Max uses</b> to <b>1 use</b> first.",
     img: `${mode}-invite`,
     alt:
       "The live page's next steps on Invite people, with the setup page's drawing of Buzz's Membership settings" +

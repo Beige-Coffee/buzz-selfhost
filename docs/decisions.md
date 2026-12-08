@@ -3,7 +3,7 @@
 What was decided for the guide and the skill, and why. Facts behind these are in
 [research.md](research.md). Last updated 2026-12-08.
 
-## Buzz 1.0.11's words, ahead of its drawings (2026-12-08)
+## Buzz 1.0.11 and 1.0.14: the words first, then the window (2026-12-08)
 
 Buzz went from 1.0.5 to 1.0.11 on the stable feed, with 1.0.6, 1.0.9 and 1.0.10 in between. Their release notes
 name only a commit and a build, so the check compared block/buzz-app's source at v1.0.5 and v1.0.11 (479 commits),
@@ -27,15 +27,19 @@ relay 0.3.0's source and the `buzz` command bundled in the app. The owner approv
   Claude integration. Updates install from the Update button, not on any restart. "Connect for an existing
   identity" was never in Buzz.
 
-The drawings still show 1.0.5, and so does the "Checked with" line, because it says the drawings match. The first
-screen, the sidebar, Membership's tabs, the Expires after menu, the Buzz ID card, the key page, Agent setup and an
-agent's Identity tab need redrawing. Until then, the two steps that show the first screen name Join with an invite
-link beside a drawing of Other options. The steps about an agent's Instructions still name Harness, Model and
-Thinking, which stays true. Auto-compact at joins them with the redraw.
+Buzz 1.0.14 reached the stable feed the same day, and the owner asked for everything fixed within the hour so the
+site could go out. The text holds in 1.0.14 with these changes: the Invite tab's first link lasts 30 days instead of
+3 (CommunityAdmin.tsx), 1.0.14 has no dock, so Agents is under Plugins at the top of the sidebar and the profile
+picture and the community button are at the top right, and an optional ACP agents harness is new. Buzz's rules for
+agents were reworded, but the four on the site's card still hold. A sweep of every interface string 1.0.14 dropped
+found nothing else the guide named.
 
-Buzz 1.0.14 reached the stable feed later the same day. The changes above hold in it, but it wasn't checked in
-full: its Invite tab's first link lasts 30 days instead of 3, its Update button reads "Update to" and the version,
-and Buzz's rules for agents were reworded.
+The first screen, the private-key page, the Buzz ID card and Membership's tabs were redrawn from 1.0.14's source.
+The window around the drawings (1.0.5's dock, its Messages sidebar and its header) wasn't: three drawings share it,
+and redrawing it without a look at the result risked breaking every frame right before publishing. So the line
+under each setup's heading says "Checked with Buzz 1.0.14. Some drawings still show Buzz 1.0.5's window." until
+that redraw. Agent setup's Environment variables and Base instructions, and an agent's Auto-compact at row, wait
+for it too.
 
 ## Buzz on Umbrel gets its own page (2026-12-01)
 

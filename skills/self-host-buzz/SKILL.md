@@ -252,7 +252,8 @@ New members join any starter channel an owner or admin turns on: Starter channel
 in a public channel's Channel settings. That covers invite links (and Buzz 1.0.0's Add directly); people
 added with `add-member` from the server's command line aren't added to it. Everyone finds open
 channels in Search, Channels. Opening the Invite tab (Invite members in Buzz 1.0.0) makes a link at
-once, valid for 3 days with no use limit, and each change of its expiry or use limit makes another.
+once, valid for 30 days with no use limit (3 days before Buzz 1.0.14), and each change of its expiry
+or use limit makes another.
 On relay 0.3.0, Never expires makes no link, and Buzz says "This relay can't make permanent links
 yet. Choose an expiry instead." Membership's Links tab lists and revokes links only on a newer
 relay. On 0.3.0 its list doesn't load and Revoke fails.

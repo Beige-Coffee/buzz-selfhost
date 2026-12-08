@@ -221,7 +221,7 @@ here ran on real infrastructure, a real phone or the released app.
   admin, Membership, Links, with a Revoke button (block/buzz-app#3910). On relay 0.3.0 that list doesn't load
   and Revoke fails. Buzz 1.0.11 adds Never expires under Expires after (#4120); relay 0.3.0 makes a 3-day link
   instead, which Buzz doesn't show, and Buzz says "This relay can't make permanent links yet. Choose an expiry
-  instead." No relay release has these routes yet (`relay-v0.3.0` is the newest tag, checked 2026-12-08). A ban
+  instead." Buzz 1.0.14 starts the Invite tab's link at 30 days instead of 3. No relay release has these routes yet (`relay-v0.3.0` is the newest tag, checked 2026-12-08). A ban
   [revokes every link the person made](https://github.com/block/buzz/blob/744f3946f6fe1ff7a649c132638d5af608900dbd/crates/buzz-db/src/store/relay_invite/revocation.rs#L12),
   permanently; removing or demoting them does not.
 - **Owner and relay key.** Each start makes the configured owner the owner and

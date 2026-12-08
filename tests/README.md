@@ -126,6 +126,21 @@ connect. Its turn ended in "Couldn't finish", and opening that showed "The commu
 agent event: You must be a relay member to access this relay". Deleting the agent didn't finish
 until the setting was back on. The setting and the agent were then put back as they were.
 
+## Results, 2026-12-08: Buzz 1.0.14's words, from source
+
+The stable feed went from Buzz 1.0.5 to 1.0.11, then to 1.0.14 on 2026-12-08. The release notes name
+only a commit, so the site's text and the skill were checked against block/buzz-app's source at
+v1.0.5, v1.0.11 and v1.0.14 and against relay 0.3.0's source, not on a Mac. A sweep listed every
+interface string that 1.0.14 no longer has and found each one the guide still named. No setup was run
+again, and Buzz wasn't opened.
+
+Redrawn from 1.0.14's source: the first screen, the private-key page, the Buzz ID card, Membership's
+tabs and the Invite tab's 30-day default. Not redrawn yet: 1.0.14 has no dock, and its Messages
+sidebar starts with a Plugins card, then Solo, Favorites, Team and Direct messages, with a round New
+button at the bottom. The drawings' window still has 1.0.5's dock, sidebar and header, and the line
+under each setup's heading says so. Agent setup's Environment variables and Base instructions, and an
+agent's Auto-compact at row, aren't drawn yet either.
+
 ## Results, 2026-11-23: Buzz 1.0.5's screens
 
 The site's drawings of Buzz were checked against Buzz 1.0.5 on a Mac, screen by screen: Settings,

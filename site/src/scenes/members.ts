@@ -105,9 +105,13 @@ const row = (av: string, name: string, npub: string, role: string, badge: string
   `<div class="mb-row${hover ? " hover" : ""}"><span class="mb-av">${av}</span><span class="mb-who"><b>${name} · ${npub}${badge}</b></span>${
     hover ? `<span class="mb-dots${spot === "dots" ? " hot" : spot === "make-admin" || spot === "remove" ? " open" : ""}">${ti("dots")}</span>` : ""
   }<small class="mb-role">${role}</small></div>`;
-/** Membership's two tabs since v1.0.1, underlined: Members, and Invite, which makes a link as soon as it opens. */
+/**
+ * Membership's tabs, underlined: Members, Invite, which makes a link as soon as it opens, and Links (Buzz 1.0.9
+ * and later, block/buzz-app#3910), which lists and revokes links on a relay newer than 0.3.0. Add directly
+ * stays hidden (DIRECT_MEMBER_ADD_ENABLED is false in 1.0.14's src/bundled/moderation/features.ts).
+ */
 const tabs = (on: "members" | "invite", spot: Spot) =>
-  `<p class="mb-utabs"><span class="${on === "members" ? "on" : ""}">Members</span><span class="${on === "invite" ? "on" : ""}${ring(spot === "invite")}">Invite</span></p>`;
+  `<p class="mb-utabs"><span class="${on === "members" ? "on" : ""}">Members</span><span class="${on === "invite" ? "on" : ""}${ring(spot === "invite")}">Invite</span><span>Links</span></p>`;
 const head = (on: "members" | "invite", spot: Spot) => `<h5>Membership</h5>
   <p class="mb-sub">Manage members and access to ${HOST}.</p>
   ${tabs(on, spot)}`;
@@ -135,7 +139,9 @@ export const QR = (() => {
 })();
 /**
  * The Invite tab as Buzz 1.0.5 shows it (captured 2026-11-23): the QR code with the bee in its middle, the
- * link with Copy link, then Expires after (1, 3, 7 or 30 days) and Max uses (no limit, 1, 5, 10 or 25).
+ * link with Copy link, then Expires after and Max uses (no limit, 1, 5, 10 or 25). Buzz 1.0.14 starts the
+ * link at 30 days, where earlier releases started at 3 (CommunityAdmin.tsx), and offers 1, 3, 7 or 30 days or
+ * Never expires (1.0.11 and later), which relay 0.3.0 can't make.
  */
 const invitePage = (spot: "copy" | "", expiry: string, uses: string) => `<section class="mb-page">
   ${head("invite", "")}
@@ -144,7 +150,7 @@ const invitePage = (spot: "copy" | "", expiry: string, uses: string) => `<sectio
     <div class="mb-inv-r">
       <div class="mb-line"><span class="mb-in"><span class="mono">${LINK}</span><span class="mb-copy${ring(spot === "copy")}">Copy link</span></span></div>
       <div class="mb-grp">
-        <p class="mb-opt">Expires after<span class="mb-choice${expiry === "3 days" ? "" : " set"}">${expiry}${ti("chevron-down")}</span></p>
+        <p class="mb-opt">Expires after<span class="mb-choice${expiry === "30 days" ? "" : " set"}">${expiry}${ti("chevron-down")}</span></p>
         <p class="mb-opt">Max uses<span class="mb-choice${uses === "No limit" ? "" : " set"}">${usesLabel(uses)}${ti("chevron-down")}</span></p>
       </div>
     </div>
@@ -160,7 +166,7 @@ export const settingsModal = (navHTML: string, page: string, over = "") => `<div
 export const settings = (spot: Spot, over = "") => settingsModal(nav, membership(spot), over);
 
 /** Settings open at Membership's Invite tab, with a link set this way. */
-export const invite = (spot: "copy" | "", expiry = "3 days", uses = "No limit") => settingsModal(nav, invitePage(spot, expiry, uses));
+export const invite = (spot: "copy" | "", expiry = "30 days", uses = "No limit") => settingsModal(nav, invitePage(spot, expiry, uses));
 
 /* ── dialogs over Settings ── */
 /** The confirmation as Buzz 1.0.5 shows it (captured 2026-11-23): name and npub in the title, a close button, Cancel and the action. */
@@ -190,7 +196,7 @@ export interface Flow {
 const VIEWS = { computer: ["device-desktop", "On your computer"], phone: ["device-mobile", "On your phone"] } as const;
 const OPEN: Step = {
   k: "Open Settings",
-  t: "Press ⌘, on a Mac or Ctrl+, on Windows and Linux. You can also choose your profile picture in the bottom left corner, then choose <b>Settings</b>.",
+  t: "Press ⌘, on a Mac or Ctrl+, on Windows and Linux. You can also choose your profile picture at the top right of the window, then choose <b>Settings</b>.",
   frame: open,
   loop: true,
 };
@@ -201,7 +207,7 @@ const MEMBERS = (spot: Spot, t: string): Step => ({ k: "Open Membership", t, fra
  * link set the way it recommends (a short expiry and a use limit). Since v1.0.1 Buzz can't add an npub
  * itself: the FAQ sends that to the server.
  */
-export const peopleFlows = (expiry = "3 days", uses = "No limit"): Flow[] => [
+export const peopleFlows = (expiry = "30 days", uses = "No limit"): Flow[] => [
   {
     id: "link",
     label: "Invite with a link",
@@ -209,11 +215,11 @@ export const peopleFlows = (expiry = "3 days", uses = "No limit"): Flow[] => [
       OPEN,
       MEMBERS("invite", "Under <b>Community admin</b>, choose <b>Membership</b>. Then open the <b>Invite</b> tab. Only the owner and admins can see Membership."),
       {
-        k: expiry === "3 days" ? "Copy the link" : "Set limits, then copy the link",
+        k: expiry === "30 days" ? "Copy the link" : "Set limits, then copy the link",
         t:
-          expiry === "3 days"
-            ? "Choose <b>Copy link</b> and send the link. Anyone who has it can join for 3 days, unless you pick 1, 7 or 30 days under <b>Expires after</b>. Any number of people can use it, unless you pick 1, 5, 10 or 25 uses under <b>Max uses</b>. Relay 0.3.0 can't make a link that never expires, or take a link back. To invite one person, pick 1 use."
-            : `Set <b>Expires after</b> to <b>${expiry}</b> and <b>Max uses</b> to the number of people you expect. Then choose <b>Copy link</b> and send the link. When you opened the tab, Buzz already made a link that lasts 3 days and has no use limit. Each change you make creates another link. On relay 0.3.0 you can't take any of these links back, and <b>Revoke</b> on the <b>Links</b> tab fails there. Don't open this tab on a shared screen.`,
+          expiry === "30 days"
+            ? "Choose <b>Copy link</b> and send the link. Anyone who has it can join for 30 days, unless you pick 1, 3 or 7 days under <b>Expires after</b>. Any number of people can use it, unless you pick 1, 5, 10 or 25 uses under <b>Max uses</b>. Relay 0.3.0 can't make a link that never expires, or take a link back. To invite one person, pick 1 use."
+            : `Set <b>Expires after</b> to <b>${expiry}</b> and <b>Max uses</b> to the number of people you expect. Then choose <b>Copy link</b> and send the link. When you opened the tab, Buzz already made a link that lasts 30 days and has no use limit. Each change you make creates another link. On relay 0.3.0 you can't take any of these links back, and <b>Revoke</b> on the <b>Links</b> tab fails there. Don't open this tab on a shared screen.`,
         frame: invite("copy", expiry, uses),
       },
       {

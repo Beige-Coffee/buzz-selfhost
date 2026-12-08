@@ -21,10 +21,10 @@ const NEW_NPUB = "npub1qk3f8w…7x2a";
 const NAK = "https://github.com/fiatjaf/nak";
 
 /**
- * Buzz's first screen, as Buzz 1.0.5 drew it: the wordmark on Buzz's chartreuse among its bees, then
- * Create account and Sign in, for a Builderlab account, and Other options. Since Buzz 1.0.11
- * (block/buzz-app#4531) the buttons are I'm new to Buzz, I've used Buzz before and Join with an invite
- * link, which opens the page Other options did; this drawing waits for its redraw. The bees start where
+ * Buzz's first screen on a device with nothing saved, as Buzz 1.0.14 draws it (block/buzz-app
+ * src/features/identity/Welcome.tsx, from block/buzz-app#4531 in 1.0.11): the wordmark on Buzz's
+ * chartreuse among its bees, then I'm new to Buzz (a Builderlab sign-up), I've used Buzz before and Join
+ * with an invite link, which opens the page Other options did before 1.0.11. The bees start where
  * OnboardingBees.tsx places them.
  */
 const BEES = Array.from({ length: 16 }, (_, i) => {
@@ -39,7 +39,7 @@ export const welcome = `<div class="j1-win id-wel">
   <div class="b1-lights" aria-hidden="true"><i></i><i></i><i></i></div>
   <svg class="id-word" viewBox="0 0 300 96" aria-hidden="true"><text x="150" y="74" text-anchor="middle" filter="url(#buzz-grain)">Buzz</text></svg>
   <p class="id-tag">Your people, your agents, one place.</p>
-  <div class="id-wel-btns"><span class="j1-go">Create account</span><span class="id-glass">Sign in</span><span class="id-ghost hot">Other options</span></div>
+  <div class="id-wel-btns"><span class="j1-go">I'm new to Buzz</span><span class="id-glass">I've used Buzz before</span><span class="id-ghost hot">Join with an invite link</span></div>
   ${CURSOR}
 </div>`;
 
@@ -50,13 +50,17 @@ export const connect = onboardingStep(`<h4 class="j1-h">Connect to your communit
   <div class="id-pick"><span class="j1-go">Sign in with Builderlab</span><span class="j1-btn hot">Use an existing key</span></div>
   <div class="j1-acts">${BACK}</div>`);
 
-/** Enter your private key: the key pasted, its npub shown under the field, then Continue with this key. */
+/**
+ * Enter your private key: the key pasted, its npub shown under the field, then Continue with this key. On a
+ * Mac, Buzz 1.0.11 and later add "Don't have it? Find it on this Mac" under it (KeyImport.tsx).
+ */
 export const keyImport = onboardingStep(
   `<h4 class="j1-h">Enter your private key</h4>
   <p class="j1-sub">Paste your private key to sign in to Buzz. You can also select or drop a text file with your key.</p>
   <p class="j1-lab">Private key (nsec)</p>
   <div class="id-key"><span class="j1-input">••••••••••••••••••••••••${ti("eye")}</span><span class="j1-btn">Browse</span></div>
   <p class="id-pub">Public identity: <code>${NPUB}</code></p>
+  <p class="j1-sub id-find"><u>Don't have it? Find it on this Mac</u></p>
   <div class="j1-acts">${BACK}<span class="j1-go hot">Continue with this key</span></div>`,
 );
 
@@ -75,9 +79,10 @@ const keyScript = (npub = NPUB) => `<div class="id-term">
 </div>`;
 
 /**
- * Settings, Identity as Buzz 1.0.5 shows it (captured 2026-11-23): the Buzz ID card in a framed panel with
- * its … button. The front is the profile picture tinted chartreuse, with Buzz ID, then the public key's
- * barcode and npub. The back has the masked private key on a dark band, what the key is, and Remove from
+ * Settings, Identity as Buzz 1.0.5 shows it (captured 2026-11-23), with Buzz 1.0.14's words (block/buzz-app
+ * src/app/IdentityBadge.tsx): the Buzz ID card in a framed panel with its … button. The front is the profile
+ * picture tinted chartreuse, with Buzz ID, then Buzz ID over the public key's barcode and npub. Copy Buzz ID
+ * turns its icon into a check instead of showing a toast. A key backed up with Builderlab adds a backup pill. The back has the masked private key on a dark band, what the key is, and Remove from
  * device. The private key menu's items (Copy, Reveal) weren't opened in the capture.
  */
 const nav = (open: string) => communityNav(open, false);
@@ -90,7 +95,7 @@ const identityPage = (copy: "npub" | "nsec") => `<section class="mb-page id-page
       copy === "npub"
         ? `<div class="id-card"><i class="id-slot"></i>
       <div class="id-photo"><img src="${maya}" alt=""><span class="id-mini"><img src="${maya}" alt=""></span><strong>Buzz ID</strong></div>
-      <div class="id-card-b"><p class="id-badge-label">PUBLIC KEY</p><div class="id-barcode" aria-hidden="true"></div>
+      <div class="id-card-b"><p class="id-badge-label">Buzz ID</p><div class="id-barcode" aria-hidden="true"></div>
       <div class="id-badge-pub"><code>${NPUB}</code><span class="id-ic hot" aria-label="Copy Buzz ID">${ti("copy")}</span></div></div>
     </div>`
         : `<div class="id-card back"><i class="id-slot"></i>
@@ -106,7 +111,6 @@ const identityPage = (copy: "npub" | "nsec") => `<section class="mb-page id-page
     </div>`
     }
   </div>
-  ${copy === "npub" ? `<div class="id-toast">${ti("check")}Buzz ID copied.</div>` : ""}
 </section>`;
 
 /**

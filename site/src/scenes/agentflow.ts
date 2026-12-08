@@ -149,7 +149,7 @@ export const agentFlows: Flow[] = [
     id: "agents",
     label: "An agent you have",
     steps: [
-      { k: "Open the agent", t: "Choose <b>Agents</b>, the robot in the dock. Then choose the agent.", frame: agentsPage(false) },
+      { k: "Open the agent", t: "In the sidebar, under <b>Plugins</b>, choose <b>Agents</b>. Then choose the agent.", frame: agentsPage(false) },
       { k: "Write them in Instructions", t: "The agent's panel opens on its <b>Identity</b> tab. Type a few plain sentences in the <b>Instructions</b> box, below Harness, Model and Thinking. Then choose <b>Save</b>.", frame: agentsPage(true) },
     ],
   },
@@ -157,7 +157,7 @@ export const agentFlows: Flow[] = [
     id: "new",
     label: "A new agent",
     steps: [
-      { k: "Create a new agent", t: "Choose <b>Agents</b>, the robot in the dock. Choose <b>New agent</b>, then <b>Create a new agent</b>.", frame: agentsPage(false, true) },
+      { k: "Create a new agent", t: "In the sidebar, under <b>Plugins</b>, choose <b>Agents</b>. Choose <b>New agent</b>, then <b>Create a new agent</b>.", frame: agentsPage(false, true) },
       { k: "Write them in Instructions", t: "Give the agent a name and pick its harness. Then type a few plain sentences in <b>Instructions</b>, below Harness, Model and Thinking. A Builderlab agent's instructions can be up to 20,000 characters. Choose <b>Create agent</b>.", frame: overAgents(createAgent) },
     ],
   },
@@ -169,7 +169,7 @@ export const agentFlows: Flow[] = [
  * Running an agent on your own server, as tested on 2026-11-19 (agents.md, "Run an agent on your own
  * server"): your agent shows its new key, you authorize it in Settings, Security (block/buzz-app
  * src/app/ExternalIdentityAuthorization.tsx at 5a21469, its labels and confirmation as Buzz 1.0.5 shows
- * them), then answer the direct message the agent opens. Buzz 1.0.11 won't start a new message to an
+ * them), then answer the direct message the agent opens. Buzz 1.0.14 won't start a new message to an
  * agent it doesn't run (NewMessage.tsx), so the agent writes first. The key is shortened, never real.
  */
 const AGENT_HEX = "557ddc54…9ce1";

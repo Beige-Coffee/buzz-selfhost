@@ -3,11 +3,12 @@ name: self-host-buzz
 description: >
   Set up and operate a self-hosted Buzz relay (github.com/block/buzz): the Docker Compose bundle
   on a VPS or your own hardware, a local test on this machine, a relay reachable only over a
-  Tailscale network, or Block's Helm chart on Kubernetes. Covers keys, the permanent URL, HTTPS,
+  Tailscale network, Block's Helm chart on Kubernetes, or the bundle in a confidential VM on Phala
+  Cloud, which its host can't read. Covers keys, the permanent URL, HTTPS,
   members, backups, restore and upgrades. Use when someone wants to self-host Buzz or run a Buzz
   relay, or to add members to, back up, restore or upgrade one.
 license: Apache-2.0
-compatibility: Runs from macOS or Linux (Windows isn't tested) with python3, bash and curl. Then Docker, or kubectl and helm, depending on the setup.
+compatibility: Runs from macOS or Linux (Windows isn't tested) with python3, bash and curl. Then Docker (and Node.js on a confidential VM), or kubectl and helm, depending on the setup.
 metadata:
   tested-image: 0.3.0
   tested-digest: sha256:84f34c5b801192665b1a05939518d746f25184babf4d6e927d0de7e12e9c5674
@@ -34,7 +35,7 @@ deprecated. It still works with the same relay; where its screens differ, the st
 ## Rules
 
 1. **Never print a secret.** Don't `cat`, `echo`, `grep` or paste `BUZZ_RELAY_PRIVATE_KEY`, any
-   secret in `.env`, any Kubernetes value holding a key or password, a Tailscale auth key, the key
+   secret in `.env` or `secrets.env`, any Kubernetes value holding a key or password, a Tailscale auth key, the key
    file `~/buzz-identity.key`, or any secret key. These print every secret at once, so their
    output goes to a file or nowhere, never the screen: `./run.sh config`, `docker compose config`,
    `docker inspect`, `helm get manifest`, `helm get all`, `kubectl get secret -o yaml`. Generate
@@ -78,7 +79,8 @@ settles:
    test on this computer, and the other two don't apply. Neither a test nor a community
    hosted on Builderlab, Block's hosted service, can move to a server later: a server starts a new
    community.
-2. **Where it runs:** a server they rent (a VPS), a machine they own, or their Kubernetes cluster.
+2. **Where it runs:** a server they rent (a VPS), a confidential VM on Phala Cloud (a rented server
+   whose host can't read the data), a machine they own, or their Kubernetes cluster.
    Anything else isn't covered here; the closest is a VPS.
 3. **How people connect:** over the internet, for a team or an open community, or only through
    their VPN (Tailscale), where every member runs Tailscale, phones included. On Kubernetes,
@@ -92,6 +94,8 @@ Then read only the file for that setup:
 | A VPS or own hardware, public | [compose.md](references/compose.md) | `server` |
 | A VPS or own hardware, private network | [compose.md](references/compose.md) | `private` |
 | Kubernetes, the chart's quickstart profile, public or private network | [kubernetes.md](references/kubernetes.md) | |
+| A confidential VM on Phala Cloud, public | [confidential-vm.md](references/confidential-vm.md) | `public` |
+| A confidential VM on Phala Cloud, private network | [confidential-vm.md](references/confidential-vm.md) | `private` |
 
 On Kubernetes, the tested install is the chart's quickstart profile (Postgres, Redis and MinIO in
 the cluster, one replica) on a cluster with one x86 node; if the user asked for production, say
@@ -155,15 +159,16 @@ an installer instead: ask the user to run `xcode-select --install` first.
   upgrades before: images from 2026-10-30 to 2026-11-05 looped at start when they upgraded a relay
   with members (block/buzz#8802). Buzz 1.0's New chat needs an image from 2026-10-15 or later,
   which has channel labels; older images, such as `sha-30873ba`, refuse it.
-- **Domain.** `server` and Kubernetes need the community's permanent domain, such as
-  `buzz.example.org`. `private` uses the machine's Tailscale name, found in its setup, and
-  Kubernetes on a private network the name kubernetes.md builds. `local` needs none.
+- **Domain.** `server`, Kubernetes and a public confidential VM need the community's permanent
+  domain, such as `buzz.example.org`. `private` uses the machine's Tailscale name, found in its
+  setup, Kubernetes on a private network the name kubernetes.md builds, and a confidential VM on a
+  private network the name confidential-vm.md step 3P builds. `local` needs none.
 
 Then:
 
 | Mode | `HOST` | `RELAY_URL` | `ORIGIN` |
 | --- | --- | --- | --- |
-| `server`, Kubernetes | `$DOMAIN` | `wss://$DOMAIN` | `https://$DOMAIN` |
+| `server`, Kubernetes, a confidential VM | `$DOMAIN` | `wss://$DOMAIN` | `https://$DOMAIN` |
 | `private` | the Tailscale name | `wss://<name>` | `https://<name>` |
 | `local` | `localhost` | `wss://localhost` | `https://localhost` |
 
@@ -194,6 +199,7 @@ Once the setup's own steps pass, run from this machine:
 
 ```bash
 bash $SKILL/scripts/check-relay.sh "$ORIGIN"                          # Kubernetes
+bash $SKILL/scripts/check-relay.sh "$ORIGIN"                          # confidential VM
 bash $SKILL/scripts/check-relay.sh "$ORIGIN" <public IP>              # public server: 3000 and 5000 closed
 bash $SKILL/scripts/check-relay.sh "$ORIGIN" <public IP> 80 443 3000 5000  # private server: nothing public
 CA_FILE=local-ca.crt bash $SKILL/scripts/check-relay.sh "$ORIGIN"     # local, from buzz/deploy/compose
@@ -202,7 +208,8 @@ CA_FILE=local-ca.crt bash $SKILL/scripts/check-relay.sh "$ORIGIN"     # local, f
 `<public IP>` is the server's public address. On a VPS, it's the one you SSH to. On your own
 hardware, it's the home network's public address, which `curl -4 -s https://checkip.amazonaws.com`
 shows on the machine. It isn't the address you SSH to. On Kubernetes, use the address and ports
-kubernetes.md gives. A local test's certificate comes from compose.md step 12. Every
+kubernetes.md gives. A confidential VM's line needs none: Phala's gateway passes only HTTPS for the
+domain, and nothing at all on a private network, where the check runs from a device on the tailnet. A local test's certificate comes from compose.md step 12. Every
 line must say `PASS`: the relay answers, reports its version, names its own identity and has
 channel labels (what Buzz 1.0 needs to join and to start chats), takes WebSocket connections
 (what Buzz joins over), lets Buzz 0.X in (CORS), phones can reach its pairing service, and it offers
@@ -244,7 +251,8 @@ their key, and Buzz 1.0 shows it on "This community needs an invite" before they
 Settings, Identity after. The owner adds it from the server
 ([operations.md](references/operations.md)): no Buzz release since 1.0.1 can add an npub
 ([features.ts](https://github.com/block/buzz-app/blob/f315ef59b87160d23f5789f4e1458d753674cd8a/src/bundled/moderation/features.ts#L2)),
-and Buzz 1.0.0 did it with "Add directly". In Buzz 0.X, the same things are in Settings, Invites. `Relay request failed (403)` in
+and Buzz 1.0.0 did it with "Add directly". On a confidential VM, invite links are the only way:
+there's no server shell to add an npub from. In Buzz 0.X, the same things are in Settings, Invites. `Relay request failed (403)` in
 Buzz 1.0, or `Not a member yet` in Buzz 0.X, means the relay works but doesn't know that identity
 ([troubleshooting](references/troubleshooting.md)).
 

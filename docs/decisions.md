@@ -1,7 +1,39 @@
 # Decisions
 
 What was decided for the guide and the skill, and why. Facts behind these are in
-[research.md](research.md). Last updated 2026-12-08.
+[research.md](research.md). Last updated 2026-12-09.
+
+## A confidential VM, as a fourth setup (2026-12-09)
+
+A reader asked what their hosting provider can see. A VPS provider can open a console on the server or
+copy its disk, and it holds the key to its own disk encryption. So the owner asked for a setup whose host
+can't read the data: a confidential VM on Phala Cloud (Intel TDX, dstack). A reader asked, so the rule
+against new platforms below doesn't stop it.
+
+- **Tested twice on 2026-12-09.** Block's compose bundle ran unchanged on Phala's `tdx.medium`. The
+  first run tested a public server on the test's own HTTP checks. The second ran a public and a private
+  server at once, with the add-ons as they are now: `assets/phala.yml`, plus `assets/phala-https.yml`
+  or `assets/phala-private.yml`. Pinned images, `check-relay.sh`, invite links from Buzz, posts, files,
+  DMs, phone pairing, notifications on a locked iPhone, a restart each, two updates in place and the
+  attestation all passed. The skill's steps rebuild both files that ran, byte for byte.
+- **Pinned images.** Phala's pre-launch script pulls the images again on every boot, so a tag could
+  change what runs without changing the measured file. The add-ons pin every image by digest. The first
+  test ran the relay, Postgres and Redis by tag; the second ran them pinned.
+- **A private network in a container.** Phala gives no host shell to install Tailscale on, so it runs
+  as a container in the file Phala runs, and its auth key is a seventh encrypted secret. Nothing
+  listens on Phala's gateway.
+- **Phones.** dstack-ingress routes by name, not by path, so a small Caddy inside the VM sends `/pair`
+  to the pairing service with Block's own two Caddyfile lines. On a private network, `tailscale serve`
+  does the same.
+- **The report stays public on both.** Hidden, it can't be tied to the file that runs, by the owner
+  either. The file holds no secret, and a Tailscale name is public anyway, through certificate logs.
+- **Upgrades without a backup.** Nothing here can copy the data out, so the guide covers upgrades in
+  place and says they can't be undone. Backups and restores aren't covered yet.
+- **The card.** The owner picked a fourth card in Pick where your relay runs, with Cost a month and
+  Tradeoff rows on every card and a list of what the confidential VM gives up, so it doesn't read as the
+  obvious pick: about $87 a month against $24, no SSH, logs or backups, and trust in Intel and Phala,
+  whose chips aren't built to stop physical access (TEE.fail, 2025). After the second test, phones, the
+  private network and upgrades came off that list.
 
 ## Buzz 1.0.11 and 1.0.14: the words first, then the window (2026-12-08)
 

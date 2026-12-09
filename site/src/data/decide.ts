@@ -64,6 +64,12 @@ export const QUESTIONS: Question[] = [
         when: "Pick this for full control without owning hardware.",
       },
       {
+        id: "sealed",
+        label: "A server the host can't read",
+        hint: "A confidential VM on Phala Cloud. Its chip encrypts its memory, and its disk unlocks only for a server that proves what it runs. There's no SSH or backups yet.",
+        when: "Pick this if you rent, and the company you rent from must not read your data.",
+      },
+      {
         id: "own",
         label: "A machine you own",
         hint: "An x86 Linux machine you run, such as a mini PC or a VM on one.",
@@ -124,6 +130,9 @@ export interface Setup {
 }
 
 const TAILSCALE = "Tailscale is free for non-commercial use, up to 6 people. A company pays from $8 a person.";
+// confidential-vm.md's limits, as the card's tip and agent.ts's CVM_LIMITS say them
+const CVM_GIVES =
+  "There's no SSH, and logs stay off, because turning them on publishes them. There are no backups: deleting the server deletes the community, and an upgrade can't be undone. You trust Intel's chip and Phala's key service, and it isn't built to stop someone with physical access.";
 const DROPLET = "About $24 for 4 GB on DigitalOcean, with 20% more for weekly backups";
 const VOLUMES = "About $3.40 for the four storage volumes on DigitalOcean.";
 const CHART = "It's the chart's evaluation profile, and you restore backups with your own tools.";
@@ -152,6 +161,22 @@ export const SETUPS: Record<Track, Setup> = {
     need: "Ubuntu 24.04 on x86 with 4 GB of RAM and 20 GB of disk, nothing open to the internet but SSH, and Tailscale on every device.",
     give: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good ${issue(4952)}.`,
     cost: `${DROPLET}. ${TAILSCALE}`,
+  },
+  cvm: {
+    name: "A confidential VM",
+    set: { path: "cvm", reach: "public" },
+    why: "Your server's chip encrypts its memory, and its disk unlocks only for a server that proves what it runs, so the company you rent from can't read your messages.",
+    need: "A Phala Cloud account, Docker and Node.js on your computer, and a domain whose DNS you can edit.",
+    give: CVM_GIVES,
+    cost: "About $87 for Phala's 2-processor, 4 GB server, billed by the minute, plus a domain.",
+  },
+  "cvm-private": {
+    name: "A confidential VM on a private network",
+    set: { path: "cvm", reach: "private" },
+    why: "Your server's chip encrypts its memory, and its disk unlocks only for a server that proves what it runs, so the company you rent from can't read your messages. Only devices on your Tailscale network reach it.",
+    need: "A Phala Cloud account, Docker and Node.js on your computer, a Tailscale auth key, and Tailscale on every device.",
+    give: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good ${issue(4952)}. ${CVM_GIVES}`,
+    cost: `About $87 for Phala's 2-processor, 4 GB server, billed by the minute. ${TAILSCALE}`,
   },
   "own-public": {
     name: "Your hardware",
@@ -226,6 +251,8 @@ export function pick(a: Answers): Outcome | null {
   switch (a.where) {
     case "rent":
       return { kind: "setup", track: priv ? "vps-private" : "vps" };
+    case "sealed":
+      return { kind: "setup", track: priv ? "cvm-private" : "cvm" };
     case "own":
       return { kind: "setup", track: priv ? "own-private" : "own-public" };
     case "cluster":

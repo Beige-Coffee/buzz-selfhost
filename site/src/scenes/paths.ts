@@ -2,8 +2,8 @@ import { getValues, onValues, setValues, trackHash, trackOf, type Path, type Tra
 import { mountDecide } from "./decide";
 
 /** The paths that can run on a private network, tested end to end. */
-type Switchable = "vps" | "own" | "k8s";
-const SWITCHABLE: Path[] = ["vps", "own", "k8s"];
+type Switchable = "vps" | "cvm" | "own" | "k8s";
+const SWITCHABLE: Path[] = ["vps", "cvm", "own", "k8s"];
 
 interface Option {
   k: Path;
@@ -16,8 +16,14 @@ interface Option {
 
 const OPTIONS: Option[] = [
   { k: "vps", kind: "Rent", name: "A VPS", line: "A rented Linux server. Buzz runs on it with Docker Compose." },
+  {
+    k: "cvm",
+    kind: "Rent, sealed",
+    name: "A confidential VM",
+    line: "A rented server that encrypts its memory and disk, so the host can't read them.",
+  },
   { k: "own", kind: "Own", name: "Your hardware", line: "A Linux machine you own, like a mini PC. Same Docker Compose setup as a VPS." },
-  { k: "k8s", kind: "Cluster", name: "Kubernetes", line: "For teams that already run a cluster. Installs with Block's Helm chart, on a cluster with one node." },
+  { k: "k8s", kind: "Cluster", name: "Kubernetes", line: "For teams that already run a cluster. Installs with Block's Helm chart." },
 ];
 
 const PUBLIC = "public URL, members only";
@@ -32,6 +38,8 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
     facts: [
       ["Relay key", "On your server"],
       ["Best for", "Most teams. Your data stays on a server you control"],
+      ["Cost a month", "About $24, plus a domain"],
+      ["Tradeoff", "Your host can read your data"],
     ],
   },
   "vps-private": {
@@ -39,6 +47,8 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
     facts: [
       ["Relay key", "On your server"],
       ["Best for", "Teams with sensitive work that want nothing open to the internet"],
+      ["Cost a month", "About $24"],
+      ["Tradeoff", "Your host can read your data"],
     ],
   },
   "own-public": {
@@ -46,6 +56,8 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
     facts: [
       ["Relay key", "On your machine"],
       ["Best for", "Teams that want full control, with data on hardware they own"],
+      ["Cost a month", "Power, plus a domain"],
+      ["Tradeoff", "Power, network and disks are yours"],
     ],
   },
   "own-private": {
@@ -53,6 +65,8 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
     facts: [
       ["Relay key", "On your machine"],
       ["Best for", "Teams that want their data on hardware they own, with nothing public"],
+      ["Cost a month", "Power"],
+      ["Tradeoff", "Power, network and disks are yours"],
     ],
   },
   k8s: {
@@ -60,6 +74,26 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
     facts: [
       ["Relay key", "In a Kubernetes Secret"],
       ["Best for", "Teams that already run Kubernetes"],
+      ["Cost a month", "About $3.40 for volumes, plus your cluster"],
+      ["Tradeoff", "You restore backups with your own tools"],
+    ],
+  },
+  cvm: {
+    reach: `Off: ${PUBLIC}`,
+    facts: [
+      ["Relay key", "Sealed in the VM"],
+      ["Best for", "Teams that rent, and don't want the host to read their data"],
+      ["Cost a month", "About $87, plus a domain"],
+      ["Tradeoff", "No SSH or backups yet"],
+    ],
+  },
+  "cvm-private": {
+    reach: "On: only devices on your Tailscale network",
+    facts: [
+      ["Relay key", "Sealed in the VM"],
+      ["Best for", "Teams that rent, want nothing public, and don't want the host to read their data"],
+      ["Cost a month", "About $87"],
+      ["Tradeoff", "No SSH or backups yet"],
     ],
   },
   "k8s-private": {
@@ -67,6 +101,8 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
     facts: [
       ["Relay key", "In a Kubernetes Secret"],
       ["Best for", "Teams that already run Kubernetes and want nothing public"],
+      ["Cost a month", "About $3.40 for volumes, plus your cluster"],
+      ["Tradeoff", "Phones can't pair on this setup yet"],
     ],
   },
 };
@@ -92,6 +128,22 @@ const keyTip = (k: Path) => `<span class="pa-qw pa-qw-key">
       <b>Relay key</b>
       <span class="pa-tip-row">The private key your relay signs its own events with, such as workflow messages and channel changes. Back it up and keep it secret: anyone with it can sign as your relay.</span>
       <button type="button" class="pa-tip-go" data-open="relay-key">What's a relay key? ↓</button>
+    </span>
+  </span>`;
+
+/**
+ * What a confidential VM gives up, behind the icon beside its "Tradeoff", as confidential-vm.md says.
+ * Phala tests, 2026-12-09; TEE.fail, October 2025. On a private network, Tailscale's row comes first.
+ */
+const giveTip = (k: Path, t: CardTrack) => `<span class="pa-qw pa-qw-key pa-qw-give">
+    <button type="button" class="pa-q" aria-label="What does a confidential VM give up?" aria-expanded="false" aria-controls="pa-give-${k}">?</button>
+    <span class="pa-tip" id="pa-give-${k}">
+      <b>What you give up</b>
+      ${t === "cvm-private" ? `<span class="pa-tip-row"><i>Tailscale</i>Every member runs it, phones included. The Tailscale name is the community's address for good.</span>` : ""}
+      <span class="pa-tip-row"><i>No way in</i>No SSH, and logs stay off, because turning them on publishes them.</span>
+      <span class="pa-tip-row"><i>No backups</i>Nothing copies the data out. Deleting the server deletes the community, and an upgrade can't be undone.</span>
+      <span class="pa-tip-row"><i>Trust</i>You trust Intel's chip and Phala's key service. It isn't built to stop someone with physical access.</span>
+      <a class="pa-tip-go" href="#operations" data-q-link="read">Who can read your messages? ↓</a>
     </span>
   </span>`;
 
@@ -127,10 +179,11 @@ export function mountPaths(host: HTMLElement): void {
   // "Where to run it" says: reaching a home server publicly needs port forwarding, which CGNAT can block.
   const v0 = getValues();
   const start = v0.reach === "private";
-  const priv: Record<Switchable, boolean> = { vps: start, own: v0.path === "own" ? start : true, k8s: start };
+  const priv: Record<Switchable, boolean> = { vps: start, cvm: start, own: v0.path === "own" ? start : true, k8s: start };
 
   /** The setup a card shows: its own switch decides. */
   const cardTrack = (k: Path): CardTrack => {
+    if (k === "cvm") return priv.cvm ? "cvm-private" : "cvm";
     if (k === "own") return priv.own ? "own-private" : "own-public";
     if (k === "k8s") return priv.k8s ? "k8s-private" : "k8s";
     return priv.vps ? "vps-private" : "vps";
@@ -149,8 +202,14 @@ export function mountPaths(host: HTMLElement): void {
       const on = v.path === k && !local;
       card.classList.toggle("sel", on);
       card.querySelector(".pa-pick")!.setAttribute("aria-pressed", String(on));
-      const f = FACTS[cardTrack(k)];
-      card.querySelector<HTMLElement>("[data-dl]")!.innerHTML = f.facts.map(([dt, dd]) => `<div><dt>${dt}${dt === "Relay key" ? keyTip(k) : ""}</dt><dd>${dd}</dd></div>`).join("");
+      const ct = cardTrack(k);
+      const f = FACTS[ct];
+      card.querySelector<HTMLElement>("[data-dl]")!.innerHTML = f.facts
+        .map(([dt, dd]) => {
+          const icon = dt === "Relay key" ? keyTip(k) : dt === "Tradeoff" && k === "cvm" ? giveTip(k, ct) : "";
+          return `<div${dt === "Tradeoff" ? ' class="pa-trade"' : ""}><dt>${dt}${icon}</dt><dd>${dd}</dd></div>`;
+        })
+        .join("");
       card.querySelector<HTMLElement>("[data-net-v]")!.textContent = f.reach;
       const sw = card.querySelector<HTMLButtonElement>(".pa-switch");
       if (!sw) return;

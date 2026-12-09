@@ -1,0 +1,56 @@
+# Phala add-on for Block's Buzz compose bundle (block/buzz deploy/compose/compose.yml).
+# Setup only: Buzz's code and Block's images are unchanged.
+#
+# references/confidential-vm.md combines it with Block's file and one network file,
+# phala-https.yml (public, on your domain) or phala-private.yml (your Tailscale network
+# only), into the one file Phala runs:
+#   docker compose -p buzz-phala -f compose.yml -f phala.yml -f phala-https.yml config --no-interpolate > docker-compose.yml
+#
+# Phala's encrypted secrets supply only the passwords referenced as ${...}.
+# Every other setting is written out here, so it is part of the file the chip's report
+# covers, and the host can't swap it (dstack lets the host replace encrypted values,
+# not add names).
+#
+# Every image is pinned by digest. Phala pulls the images again on every boot, so an
+# image named only by its tag could change without changing the file the report covers.
+#
+# The setup fills in the host name (five places), the owner's public key and the relay's
+# image (two places).
+services:
+  relay:
+    image: CHANGE_ME_RELAY_IMAGE
+    # Block's .env file doesn't exist on Phala, which takes only this file.
+    env_file: !reset []
+    environment:
+      RELAY_URL: wss://buzz.example.com
+      BUZZ_MEDIA_BASE_URL: https://buzz.example.com/media
+      BUZZ_MEDIA_SERVER_DOMAIN: buzz.example.com
+      # Buzz 0.X calls the relay from the app's own origins; Buzz 1.0 doesn't need them
+      BUZZ_CORS_ORIGINS: tauri://localhost,http://tauri.localhost,https://buzz.example.com
+      # phones pair through the pairing service below, at /pair on the same name
+      BUZZ_PAIRING_RELAY_URL: wss://buzz.example.com/pair
+      RELAY_OWNER_PUBKEY: CHANGE_ME_OWNER_PUBKEY_HEX
+      BUZZ_REQUIRE_AUTH_TOKEN: "true"
+      BUZZ_REQUIRE_RELAY_MEMBERSHIP: "true"
+      BUZZ_ALLOW_NIP_OA_AUTH: "true"
+      BUZZ_AUTO_MIGRATE: "true"
+      # iPhone notifications: wake-ups go through Block's gateway, and no message text does
+      BUZZ_PUSH_ENABLED: "true"
+      BUZZ_PUSH_GATEWAY_DELIVERY_URL: https://push.buzz.xyz/v1/deliveries/apns
+      RUST_LOG: buzz_relay=info,buzz_db=info,buzz_auth=info,buzz_pubsub=info,tower_http=info
+      BUZZ_RELAY_PRIVATE_KEY: ${BUZZ_RELAY_PRIVATE_KEY:?set BUZZ_RELAY_PRIVATE_KEY}
+      BUZZ_GIT_HOOK_HMAC_SECRET: ${BUZZ_GIT_HOOK_HMAC_SECRET:?set BUZZ_GIT_HOOK_HMAC_SECRET}
+  # The pairing service is in the relay's image, but Block's bundle doesn't start it
+  # (block/buzz#7721). It's reachable only inside the VM.
+  pair-relay:
+    image: CHANGE_ME_RELAY_IMAGE
+    entrypoint: ["/usr/local/bin/buzz-pair-relay"]
+    environment:
+      BUZZ_PAIR_RELAY_BIND_ADDR: 0.0.0.0:5000
+    restart: unless-stopped
+    networks:
+      - buzz-net
+  postgres:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe

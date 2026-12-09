@@ -4,12 +4,12 @@
  * Nothing secret is entered here: keys are generated where the relay runs.
  */
 import skill from "virtual:skill-steps";
-export type Path = "vps" | "own" | "k8s";
+export type Path = "vps" | "cvm" | "own" | "k8s";
 export type OwnMode = "public" | "practice";
 /** Who can reach a server you run: anyone on the internet (members only), or only devices on a private network. */
 export type Reach = "public" | "private";
 /** A path, narrowed: a server is public or on a private network (Tailscale); own hardware can also be practice. */
-export type Track = "vps" | "vps-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
+export type Track = "vps" | "vps-private" | "cvm" | "cvm-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
 /** How the reader sets it up: an agent runs the skill, or they follow the steps by hand. */
 export type Mode = "agent" | "steps";
 
@@ -32,7 +32,7 @@ export const DEFAULT_TAG = skill.pin.tag;
 const OLD_DEFAULT_TAGS = ["sha-53a1210", "sha-83aab8c", "sha-d1b7da4", "sha-30873ba", "sha-e8781ca", "sha-744f394"];
 const KEY = "buzz-selfhost-values-v2";
 const DEFAULTS: Values = { path: "vps", ownMode: "public", reach: "public", domain: "", npub: "", tag: "", mode: "agent" };
-const PATHS: Path[] = ["vps", "own", "k8s"];
+const PATHS: Path[] = ["vps", "cvm", "own", "k8s"];
 
 let state: Values = load();
 const listeners = new Set<() => void>();
@@ -73,6 +73,10 @@ export function trackHash(track: Track): string {
       return "path=vps&reach=public";
     case "vps-private":
       return "path=vps&reach=private";
+    case "cvm":
+      return "path=cvm&reach=public";
+    case "cvm-private":
+      return "path=cvm&reach=private";
     case "own-public":
       return "path=own&own=public&reach=public";
     case "own-private":
@@ -88,7 +92,7 @@ export function trackHash(track: Track): string {
 
 /** Tracks that run the compose bundle on a machine you control. */
 export const COMPOSE_TRACKS: Track[] = ["vps", "vps-private", "own-public", "own-private", "practice"];
-export const isPrivate = (t: Track) => t === "vps-private" || t === "own-private" || t === "k8s-private";
+export const isPrivate = (t: Track) => t === "vps-private" || t === "cvm-private" || t === "own-private" || t === "k8s-private";
 
 export function getValues(): Values {
   return state;
@@ -97,6 +101,7 @@ export function getValues(): Values {
 export function trackOf(v: Values = state): Track {
   if (v.path === "own") return v.ownMode === "practice" ? "practice" : v.reach === "private" ? "own-private" : "own-public";
   if (v.path === "vps") return v.reach === "private" ? "vps-private" : "vps";
+  if (v.path === "cvm") return v.reach === "private" ? "cvm-private" : "cvm";
   return v.reach === "private" ? "k8s-private" : "k8s";
 }
 

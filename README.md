@@ -1,7 +1,7 @@
 # Self-hosting Buzz
 
 An agent skill, a guide and end-to-end tests for running your own [Buzz](https://github.com/block/buzz)
-relay: on a VPS, your own hardware, a private Tailscale network or Kubernetes.
+relay: on a VPS, a confidential VM, your own hardware, a private Tailscale network or Kubernetes.
 A community project, not an official Buzz or Block site or skill.
 
 - **Guide:** https://self-host.buzz

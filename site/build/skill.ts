@@ -17,7 +17,7 @@ import { join, posix } from "node:path";
 import { Marked } from "marked";
 import { SUMMARIES } from "../src/data/summaries.ts";
 
-export type Track = "vps" | "vps-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
+export type Track = "vps" | "vps-private" | "cvm" | "cvm-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
 export interface SkillStep {
   id: string;
   title: string;
@@ -86,7 +86,8 @@ const PRIVATE: Track[] = ["vps-private", "own-private"];
 const LOCAL: Track[] = ["practice"];
 const COMPOSE: Track[] = [...SERVER, ...PRIVATE, ...LOCAL];
 const K8S: Track[] = ["k8s", "k8s-private"];
-export const TRACKS: Track[] = [...COMPOSE, ...K8S];
+const CVM: Track[] = ["cvm", "cvm-private"];
+export const TRACKS: Track[] = [...COMPOSE, ...K8S, ...CVM];
 
 const fail = (msg: string): never => {
   throw new Error(`skill parser: ${msg}`);
@@ -102,6 +103,13 @@ const FILES: Record<string, (modes: string[], p: boolean, where: string) => Trac
         : COMPOSE,
   // the private section replaces the public steps, so a P step is private and a plain one public
   "kubernetes.md": (_modes, p) => (p ? ["k8s-private"] : ["k8s"]),
+  // as in compose.md: a step without modes is on both setups, and a P step only on the private one
+  "confidential-vm.md": (modes, p, where) =>
+    modes.length
+      ? modes.flatMap((m) => ({ public: ["cvm"], private: ["cvm-private"] } as Record<string, Track[]>)[m] ?? fail(`${where}: unknown mode \`${m}\``))
+      : p
+        ? ["cvm-private"]
+        : CVM,
 };
 
 /**
@@ -195,6 +203,9 @@ const CURRENT: [RegExp, string][] = [
   [phrase(" In testing, the delete finished once the setting was back on."), " The delete finishes once the setting is back on."],
   [/\s+In testing, messages, files,[\s\S]*?worked with the good dump\./g, ""],
   [phrase("In testing, deleting a DigitalOcean cluster didn't always delete its volumes"), "Deleting a DigitalOcean cluster doesn't always delete its volumes"],
+  // confidential-vm.md step 7 and operations.md's Confidential VM upgrade
+  [phrase(" In testing, the certificate came about 40 seconds after the restart."), " The certificate comes about 40 seconds after the restart."],
+  [phrase(", about 90 seconds in testing, and phones kept their notifications."), ", about 90 seconds, and phones keep their notifications."],
   // "Buzz 1.0" is the only Buzz the page covers, so it says "Buzz". A full version, such as 1.0.0, stays.
   [/Buzz 1\.0(?![.\d])/g, "Buzz"],
 ];
@@ -225,6 +236,7 @@ const PAGE: Record<string, string> = {
   "references/troubleshooting.md": "#fixes",
   "references/compose.md": "#commands",
   "references/kubernetes.md": "#commands",
+  "references/confidential-vm.md": "#commands",
   // agents.md is six answers in Running your relay: the first leads to the others
   "references/agents.md": "#to=fq-tab-agents&q=agents",
   "references/agents.md#run-an-agent-on-your-own-server": "#to=fq-tab-agent-remote&q=agent-remote",
@@ -366,7 +378,7 @@ function fixes(dir: string): SkillFix[] {
 }
 
 /** operations.md: a section per setup, a bold-titled bullet per task. */
-const OP_SECTIONS: Record<string, Track[]> = { "Docker Compose": COMPOSE, Kubernetes: K8S };
+const OP_SECTIONS: Record<string, Track[]> = { "Docker Compose": COMPOSE, Kubernetes: K8S, "Confidential VM": CVM };
 const OP_KINDS: Record<string, OpKind> = { "add a member": "people", "local agents": "people", "read the audit log": "audit", "back up": "backup", restore: "restore", upgrade: "upgrade" };
 
 /** Sentences of operations.md that "Can you require approval before an agent joins?" (agents.ts) rests on. */

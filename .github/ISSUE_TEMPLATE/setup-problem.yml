@@ -18,6 +18,8 @@ body:
         - Local test on this machine (compose.md, local mode)
         - Kubernetes, public
         - Kubernetes, private network
+        - A confidential VM on Phala Cloud, public (confidential-vm.md)
+        - A confidential VM on Phala Cloud, private network (confidential-vm.md)
         - Something else
     validations:
       required: true

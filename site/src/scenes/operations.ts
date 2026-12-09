@@ -1,4 +1,4 @@
-import { OP_ASKS, OP_DETAILS, OP_FLOWS, OP_TASKS, OP_WHERE, opSetup, type AskKey, type FlowStep, type OpStep, type OpTask } from "../data/agent";
+import { OP_ASKS, OP_DETAILS, OP_FLOWS, OP_TASK_ASKS, OP_TASKS, OP_WHERE, opSetup, type AskKey, type FlowStep, type OpStep, type OpTask } from "../data/agent";
 import { OPS } from "../data/steps";
 import { blanksHTML, fillBlanks } from "../lib/blanks";
 import { esc, fill, fillRich, getValues, isPrivate, type Track } from "../lib/values";
@@ -14,7 +14,8 @@ import { PICK } from "./panel";
 const svg = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const SERVER = svg(`<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>`);
 
-const promptOf = (t: Track, task: OpTask) => `${OP_WHERE[t]} Use the self-host-buzz skill to ${OP_TASKS[task].ask} The skill is at {{SKILL_URL}}.`;
+const askFor = (t: Track, task: OpTask) => OP_TASK_ASKS[opSetup(t)]?.[task] ?? OP_TASKS[task].ask;
+const promptOf = (t: Track, task: OpTask) => `${OP_WHERE[t]} Use the self-host-buzz skill to ${askFor(t, task)} The skill is at {{SKILL_URL}}.`;
 
 /** The domain is the guide's. Until it's typed there, it shows as a gap that jumps to its field. */
 const hasDomain = () => Boolean(getValues().domain.trim());
@@ -59,7 +60,7 @@ const PRIVATE_MOVE =
   "This guide doesn't cover restoring a private-network relay onto a new machine. The community's address is the old machine's Tailscale name. Restore onto the same machine.";
 
 /** The setups in the menu's order: the server ones, then the local test. */
-const ORDER: Track[] = ["vps", "vps-private", "own-public", "own-private", "k8s", "k8s-private", "practice"];
+const ORDER: Track[] = ["vps", "vps-private", "cvm", "cvm-private", "own-public", "own-private", "k8s", "k8s-private", "practice"];
 const CHEV = svg(`<path d="m6 9 6 6 6-6"/>`);
 
 /** Which setup an answer's commands are for, as a menu. Picking one changes the guide's setup too. */
@@ -108,7 +109,7 @@ export function taskHTML(task: OpTask, track: Track): string {
       : task === "restore" && isPrivate(track) && opSetup(track) === "compose"
         ? `<p class="opx-note">${PRIVATE_MOVE}</p>`
         : "";
-  const why = `${setupSwitchHTML(track)}<p class="opx-why">${d.why}</p>${task === "backup" ? BACKUP_VIS : ""}`;
+  const why = `${setupSwitchHTML(track)}<p class="opx-why">${d.why}</p>${task === "backup" && opSetup(track) !== "cvm" ? BACKUP_VIS : ""}`;
   if (d.manual) return `${why}${note}`;
   const prompt = `<div class="mode-agent">
       <div class="ag-prompt opx-prompt">

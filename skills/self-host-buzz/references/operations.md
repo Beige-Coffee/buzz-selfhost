@@ -372,3 +372,46 @@ Run these commands from `buzz/deploy/compose`, the bundle's folder. In `private`
   doesn't know. Going back means restoring the complete backup from before the upgrade, with the
   old image. Check: kubernetes.md step 6's checks (P6 on a private network) pass again, the relay's
   digest included.
+
+## Confidential VM
+
+[confidential-vm.md](confidential-vm.md) sets this up on Phala Cloud. There's no SSH: the agent
+works on the user's computer, in `~/buzz-phala/deploy/compose`, with Phala's CLI.
+
+- **Add a member.** Invite links from the Buzz app only (SKILL.md section 4). With no shell,
+  nothing can add an npub on the server.
+- **Back up.** Not covered on a confidential VM yet. Nothing here can copy the data out, and
+  deleting the server deletes the community.
+- **Restore.** Not covered: with no backups, there's nothing to restore. A restart keeps the data.
+- **Upgrade.** There's no backup to go back to, so an upgrade can't be undone: tell the user, and go
+  on only if they agree. The relay migrates its database when it starts on the new image. Members
+  lose the connection while the server updates, about 90 seconds in testing, and phones kept
+  their notifications. A settings change goes the same way, without the new commit. Upgrade to
+  the image this skill recommends unless the user asks for the newest. Set `TAG`, `DIGEST` and
+  `COMMIT` as SKILL.md section 2 does, then check that the new commit is newer than the running
+  one, and move the bundle to it:
+  ```bash
+  cd ~/buzz-phala && OLD=$(git rev-parse HEAD) && git fetch -q origin
+  git merge-base --is-ancestor "$OLD" "$COMMIT" && echo newer
+  ```
+  Check: it prints `newer`. If it prints nothing, stop: the new image is older than the running
+  one, and its code can't read the migrations the running image already applied. Then:
+  ```bash
+  git checkout -q $COMMIT && cd deploy/compose && cp docker-compose.yml docker-compose.old.yml
+  cp $SKILL/assets/phala.yml $SKILL/assets/phala-https.yml $SKILL/assets/phala-private.yml .
+  ```
+  Check: `git rev-parse HEAD` → `$COMMIT`. Then redo confidential-vm.md step 3 and step 5, or 3P
+  and 5P on a private network, with the same `DOMAIN` and `OWNER_HEX`, and their checks. Skip 3P's
+  check that the name is free: the server has it now. `diff docker-compose.old.yml docker-compose.yml`
+  shows what changes. Expect the relay's two image lines, plus anything the new bundle or the
+  skill's add-ons changed: go through it with the user. Then update the server in place. The
+  server keeps its encrypted values, so the passwords file isn't sent again. Pass all three
+  settings: Phala's CLI turns each one on when it's left out.
+  ```bash
+  npx -y phala@1.3.1 deploy --cvm-id buzz -c docker-compose.yml --no-public-logs --no-public-sysinfo --public-tcbinfo --wait
+  ```
+  Check: `npx -y phala@1.3.1 cvms get buzz --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["status"], d["instance_id"], d["compose_hash"])'`
+  → `running`, the same instance ID as before and a new compose hash. Then SKILL.md section 3's
+  check. A build from main can report the same relay version as the release before it, so the
+  version line alone doesn't show the move. If the relay doesn't come back, don't deploy the old
+  file: the database may already have changed. Stop and ask the user.

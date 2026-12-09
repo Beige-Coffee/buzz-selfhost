@@ -101,6 +101,36 @@ adds Traefik and cert-manager), and a domain at the ingress; `<ip>.sslip.io` wor
 KUBECONFIG=path/to/kubeconfig BUZZ_CLI=path/to/buzz bash tests/smoke-k8s.sh <domain> [image-tag]
 ```
 
+## Confidential VM: no script yet
+
+Block's bundle in a confidential VM on Phala Cloud, run by hand from `references/confidential-vm.md`
+and the Confidential VM upgrade in `references/operations.md`, on 2026-12-09. It needs a Phala Cloud
+account with billing, a domain whose DNS you can edit or a Tailscale auth key, an iPhone for the
+phone checks, and about $0.12 an hour for each server while it runs.
+
+## Results, 2026-12-09, second run: every confidential VM option
+
+A public server (HTTPS on a domain) and a private one (Tailscale only), at once, with every image
+pinned by digest. Both passed `check-relay.sh` 8 of 8, invite links from Buzz, posts with a file, a
+DM, a refusal for someone never invited, phone pairing, notifications on a locked iPhone (a DM in a
+conversation the phone already had, and a mention), a restart, an update in place and the
+attestation: Intel's root, RTMR3 replayed from the event log, and the measured file byte-identical to
+the local one. The public server also moved to a newer relay image from main in place. That kept the
+data, the instance ID, the certificate, the relay key and the phone's notifications, without the
+passwords file. Its first certificate needed a restart, because the DNS records went in after the
+server first looked for them. The first message of a brand-new DM didn't notify, by Buzz's design.
+Not run: backups and restores. Two servers for about 107 minutes cost about $0.42.
+
+## Results, 2026-12-09: a confidential VM on Phala Cloud
+
+Block's bundle ran unchanged on Phala's `tdx.medium` (2 vCPUs, 4 GB, dstack OS 0.6.7) with the two
+add-on files. Invites, posts with a file, a DM, the file's download, a refusal for someone never invited,
+the WebSocket and a full reboot all passed through Phala's gateway, on the test's own HTTP checks. HTTPS
+ended inside the VM. The attestation verified against Intel's root, and the measured compose file matched
+the local render byte for byte. Not run in this first test: `check-relay.sh` against the VM,
+digest-pinned images, the CORS origins for Buzz 0.X, a private network, phone pairing and
+notifications, backups and upgrades. The second run, above, covered all of them but backups.
+
 ## Results, 2026-11-24: the launch review
 
 After the launch review's fixes to the skill, on the published `0.3.0` image at the digest in

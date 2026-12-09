@@ -64,6 +64,8 @@ const CHECK_LINE: Record<Track, string> = {
   vps: "public server",
   "own-public": "public server",
   "vps-private": "private server",
+  cvm: "confidential VM",
+  "cvm-private": "confidential VM",
   "own-private": "private server",
   practice: "local",
   k8s: "Kubernetes",
@@ -84,7 +86,7 @@ function oneCheckLine(html: string, track: Track): string {
  * and the runbook and the unnumbered extras show a dot.
  */
 function stepLabel(id: string): string {
-  const m = id.match(/^(?:compose|kubernetes)-(\d+P?|P\d+)$/);
+  const m = id.match(/^(?:compose|kubernetes|confidential-vm)-(\d+P?|P\d+)$/);
   if (m) return m[1];
   const sk = id.match(/^skill-(\d+)$/);
   return sk ? `S${sk[1]}` : "·";

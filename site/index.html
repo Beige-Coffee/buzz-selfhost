@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Run your own Buzz">
   <meta property="og:title" content="Run your own Buzz">
-  <meta property="og:description" content="Buzz is an open-source workspace for people and their agents, running on a relay you own. This guide sets one up on a VPS, your own hardware or Kubernetes, with practices for people, agents and security.">
+  <meta property="og:description" content="Buzz is an open-source workspace for people and their agents, running on a relay you own. This guide sets one up on a VPS, a confidential VM, your own hardware or Kubernetes, with practices for people, agents and security.">
   <meta property="og:url" content="https://self-host.buzz/">
   <meta property="og:image" content="https://self-host.buzz/og.png">
   <meta property="og:image:width" content="1200">
@@ -56,7 +56,7 @@
 
   <section class="hero">
     <h1>Run Buzz on <mark>your own</mark> server</h1>
-    <p class="lede">Buzz is an open-source workspace for people and their agents, running on a relay you own. This guide sets one up on a VPS, your own hardware or Kubernetes, with practices for people, agents and security. Give the steps to your coding agent, or follow them yourself.</p>
+    <p class="lede">Buzz is an open-source workspace for people and their agents, running on a relay you own. This guide sets one up on a VPS, a confidential VM, your own hardware or Kubernetes, with practices for people, agents and security. Give the steps to your coding agent, or follow them yourself.</p>
     <div class="hero-cta">
       <a class="btn" href="#where">Set it up<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="btn ghost" href="#how">How it works</a>
@@ -114,6 +114,11 @@
         <p class="sub" data-tracks="vps">Rent a Linux server, point your domain at it, and install Buzz on it.</p>
         <p class="sub" data-tracks="vps-private">Rent a Linux server and install Buzz on it, reachable only on your Tailscale network.</p>
       </div>
+      <div data-tracks="cvm cvm-private">
+        <h2>Self-host on a confidential VM</h2>
+        <p class="sub" data-tracks="cvm">Rent a confidential VM on Phala Cloud, whose chip keeps the host out of your data, and run Buzz in it on your domain.</p>
+        <p class="sub" data-tracks="cvm-private">Rent a confidential VM on Phala Cloud, whose chip keeps the host out of your data, and run Buzz in it, reachable only on your Tailscale network.</p>
+      </div>
       <div data-tracks="own-public own-private practice">
         <h2 data-tracks="own-public own-private">Self-host on your hardware</h2>
         <h2 data-tracks="practice">Try a local test</h2>
@@ -135,7 +140,7 @@
       <p class="setup-checked" data-widget="checked"></p>
     </div>
 
-    <div class="guide-grid" data-tracks="vps vps-private own-public own-private practice k8s k8s-private">
+    <div class="guide-grid" data-tracks="vps vps-private cvm cvm-private own-public own-private practice k8s k8s-private">
       <aside class="guide-side"><div data-widget="panel"></div></aside>
       <div class="guide-steps">
         <div class="mode-agent"><div data-widget="agent"></div><p class="setup-see"><a href="#commands">See every command your agent runs</a><span>The skill's own steps, with your values filled in</span></p></div>

@@ -25,8 +25,8 @@ BUZZ_PUSH_ENABLED=true
 BUZZ_PUSH_GATEWAY_DELIVERY_URL=https://push.buzz.xyz/v1/deliveries/apns
 ```
 
-This guide's server and private-network setups set both, on Docker Compose and on Kubernetes. A
-local test leaves notifications off, because a phone can't pair with it. To turn notifications on
+This guide's server and private-network setups set both, on Docker Compose, on Kubernetes and in
+a confidential VM. A local test leaves notifications off, because a phone can't pair with it. To turn notifications on
 yourself, change the file for your setup and restart the relay.
 
 On Docker Compose, the settings go in the `.env` file in the bundle's folder, `buzz/deploy/compose`.
@@ -53,6 +53,10 @@ relay:
 After you change the file, apply it with `helm upgrade` and the chart version you installed, as
 the Kubernetes Upgrade in [operations.md](operations.md) does.
 
+In a confidential VM, `phala.yml` sets both ([confidential-vm.md](confidential-vm.md)). After you
+change them, rebuild the file Phala runs and update the server in place, as the Confidential VM
+Upgrade in [operations.md](operations.md) does.
+
 The relay must be able to reach the gateway over HTTPS. You don't need a gateway token. The relay
 signs each request with its own relay key, and each phone vouches for that key when it signs up
 ([Block's push spec](https://github.com/block/buzz/blob/75d38b6c2d5f357348288ded8c15aba15f765ea5/docs/nips/NIP-PL.md#L345)).
@@ -65,10 +69,13 @@ bundle doesn't start the pairing service (block/buzz#7721). This guide's setups 
 Compose, [compose.md](compose.md) step 9 adds it, and step 8 tells the relay where phones pair.
 On Kubernetes, `pairingRelay` in
 [kubernetes.md](kubernetes.md) step 3 turns it on, and the extra Ingress under `extraManifests`
-there adds its `/pair` route. When the service works, `check-relay.sh` says `PASS` for phone
-pairing.
+there adds its `/pair` route. In a confidential VM, `phala.yml` starts it, and the network file
+sends `/pair` to it ([confidential-vm.md](confidential-vm.md)). When the service works,
+`check-relay.sh` says `PASS` for phone pairing.
 
-1. In the Buzz desktop app, open Settings, Mobile app. The page is headed Pair mobile.
+1. In the Buzz desktop app, switch to the community the phone should join, then open Settings,
+   Mobile app. The page is headed Pair mobile. Pairing adds the community that's open, so
+   pairing from another community's page adds that one instead.
 2. In the Buzz app on the phone, choose Add community and scan the QR code.
 3. If the phone asks for six digits, type the ones the desktop shows. If the phone shows a code
    instead, check that it matches the one on the desktop. If they don't match, cancel and start
@@ -89,8 +96,10 @@ network.
    Tailscale connected. A phone runs one VPN at a time. Connecting another VPN turns Tailscale off
    until you turn it on again.
 3. Lock the phone and leave the desktop app idle. Ask a second member to send you a direct message
-   and a message that mentions you. Check that both notifications arrive, and that tapping one
-   opens the conversation.
+   in a conversation the phone already has, and a message that mentions you. Check that both
+   notifications arrive, and that tapping one opens the conversation. The phone asks for
+   notifications from the conversations it knows, plus mentions of you, so the first message of a
+   brand-new conversation can arrive without one.
 4. If nothing arrives, check the two settings from Turn notifications on, and check that the relay
    can reach the gateway over HTTPS. Then check the phone's notification settings, and whether the
    desktop app was active. A muted channel sends no notification, even for a mention. A passing health check

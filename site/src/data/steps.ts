@@ -25,7 +25,8 @@ export interface FixDef {
   fix: string;
 }
 
-const ALL: Track[] = ["vps", "vps-private", "own-public", "own-private", "practice", "k8s", "k8s-private"];
+// a confidential VM's steps copy the skill's Phala files from this download too
+const ALL: Track[] = ["vps", "vps-private", "cvm", "cvm-private", "own-public", "own-private", "practice", "k8s", "k8s-private"];
 
 /** The skill's checks run its scripts; an agent already has them, a reader downloads them here, where the steps run them from. */
 const GET_SKILL: StepDef = {

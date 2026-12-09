@@ -1,0 +1,41 @@
+# Your Tailscale network only, inside the confidential VM. Layer it after phala.yml, in
+# place of phala-https.yml (references/confidential-vm.md has the command).
+#
+# Phala gives no host shell to install Tailscale on, so it runs in a container. It gives
+# the server its name on your tailnet and that name's HTTPS certificate, and `serve` sends
+# / to the relay and /pair to the pairing service, as the VPS setup's private step does.
+# Nothing listens on Phala's gateway, and the relay has no public port.
+#
+# Its auth key is one more encrypted secret, TS_AUTHKEY. A tagged key doesn't expire.
+# The setup fills in TS_HOSTNAME, the machine's name. phala.yml's host name is that name
+# followed by your tailnet's DNS name.
+services:
+  relay:
+    ports: !reset []
+  tailscale:
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?set TS_AUTHKEY}
+      TS_HOSTNAME: buzz
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_AUTH_ONCE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+      # Phala takes no file but this one, so the serve settings travel in the environment.
+      # Tailscale fills in TS_CERT_DOMAIN, the machine's full name.
+      SERVE_JSON: >-
+        {"TCP": {"443": {"HTTPS": true}},
+        "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://relay:3000"},
+        "/pair": {"Proxy": "http://pair-relay:5000"}}}}}
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /config && printf '%s' \"$$SERVE_JSON\" > /config/serve.json && exec /usr/local/bin/containerboot"]
+    volumes:
+      - buzz-tailscale-data:/var/lib/tailscale
+    depends_on:
+      relay:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - buzz-net
+
+volumes:
+  buzz-tailscale-data:

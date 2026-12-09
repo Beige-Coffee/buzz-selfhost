@@ -141,9 +141,10 @@ const JOIN_IN = (url: string) =>
 const JOIN_AT = (url: string) => JOIN(JOIN_IN(`<code>${url}</code>`));
 const TS_JOIN = JOIN(`Turn Tailscale on. ${JOIN_IN("<code>{{RELAY_URL}}</code>")}`);
 const PHONE = (d: string): Expect => ({ who: "you", icon: "phone", t: "Pair your phone", d, note: "optional" });
-// the computer sends the identity only after Codes match (block/buzz-app#1597); notifications need the phone app 0.25 or later
+// the computer sends the identity only after Codes match (block/buzz-app#1597); notifications need the phone app 0.25 or later.
+// The code pairs the community open on the computer: the second Phala test's phone got the other community until it was open.
 const PAIR =
-  "On your computer: <b>Settings</b>, <b>Mobile app</b>. On your phone: <b>Add community</b>, then scan the code. Type the six digits if the phone asks, or check that they match, then choose <b>Codes match</b> on your computer. Pairing copies your key to the phone, so pair where nobody else can see your screen. An iPhone with Buzz 0.25 or later then gets notifications for direct messages and mentions through Block's gateway, which sees no message text. Android gets none yet.";
+  "On your computer, with this community open: <b>Settings</b>, <b>Mobile app</b>. On your phone: <b>Add community</b>, then scan the code. Type the six digits if the phone asks, or check that they match, then choose <b>Codes match</b> on your computer. Pairing copies your key to the phone, so pair where nobody else can see your screen. An iPhone with Buzz 0.25 or later then gets notifications for direct messages and mentions through Block's gateway, which sees no message text. Android gets none yet.";
 const QUICKSTART = "Its quickstart profile: Postgres, Redis and file storage inside the cluster.";
 /** kubernetes.md: the quickstart is the chart's evaluation profile, and GitOps tools rotate its generated relay key. */
 const QUICKSTART_NOTE = {
@@ -179,6 +180,84 @@ const PRIVATE: Expect[] = [
   PHONE(`${PAIR} Your phone needs Tailscale on.`),
 ];
 
+// confidential-vm.md: what this setup gives up, as its Tradeoff tip on the cards says
+const CVM_LIMITS =
+  "No SSH, and logs stay off, because turning them on publishes them. No backups: deleting the server deletes the community, and an upgrade can't be undone. You trust Intel's chip and Phala's key service, and it isn't built to stop someone with physical access to the server.";
+const PHALA: Ready = {
+  t: "<b>A Phala Cloud account</b> with billing set up. Your agent rents the server there once you say yes.",
+  key: `Make it at <a href="https://cloud.phala.com">cloud.phala.com</a>. The server costs about $0.12 an hour, billed by the minute, so about $87 a month, until you delete it. You sign your computer in to Phala yourself, in your browser.`,
+  more: { label: "What you give up", t: CVM_LIMITS },
+};
+const PHALA_PRIVATE: Ready = {
+  ...PHALA,
+  more: {
+    label: "What you give up",
+    t: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good. ${CVM_LIMITS}`,
+  },
+};
+const DOCKER_NODE: Ready = { t: "<b>Docker and Node.js</b> on your computer. Docker combines the files, and Node.js runs Phala's command-line tool. Nothing runs in Docker on your computer." };
+// confidential-vm.md 4P: the tag turns off the server's key expiry, since it has no shell to sign in again.
+// The reader pastes the key into the private file in their own terminal, never into the conversation.
+const CVM_TS_KEY: Ready = {
+  t: "<b>A Tailscale auth key</b>, reusable and tagged <code>tag:buzz</code>. Your agent asks for it partway through, and you add it to the server's private file yourself.",
+  more: {
+    label: "How to make it",
+    t: `In the Tailscale admin console, under <b>Access controls</b>, add <code>"tag:buzz": ["autogroup:admin"]</code> to <code>tagOwners</code>. Unless your policy already allows everything, add a grant that lets <code>autogroup:member</code> reach <code>tag:buzz</code> on <code>tcp:443</code>. Then, under <b>Settings</b>, <b>Keys</b>, generate an auth key: <b>Reusable</b>, with the tag <code>tag:buzz</code>, not <b>Ephemeral</b>, and <b>Pre-approved</b> if your tailnet requires device approval. The tag turns off the server's key expiry.`,
+  },
+};
+// confidential-vm.md 3P: the reader picks the first part of the name, and the skill checks that it's free
+const CVM_TS_NAME: Ready = {
+  ...TS_NAME,
+  t: "<b>The relay's Tailscale name</b>, like <code>buzz.your-tailnet.ts.net</code>: a first part you pick, such as <code>buzz</code>, then your tailnet's DNS name, which the DNS page of Tailscale's admin console shows.",
+};
+const CVM_FILES = (which: string): Expect => ({
+  who: "agent",
+  icon: "agent",
+  t: "Writes the files and the passwords",
+  d: `Block's Compose file and the guide's Phala files ${which}, combined into one, with every image pinned. The passwords and the relay key go in a private file on your computer, unprinted.`,
+});
+const PHALA_IN: Expect = { who: "you", icon: "lock", t: "Sign in to Phala", d: "It runs Phala's sign-in, which opens your browser. You sign in there yourself." };
+const RENT: Expect = { who: "you", ask: true, icon: "ask", t: "Approve the server", d: "It asks before it rents the server, which costs about $0.12 an hour until you delete it." };
+// confidential-vm.md: sign in (1), the domain (3), the files and passwords (2 to 5), the key, the server (6), DNS (7)
+const CVM_EXPECT: Expect[] = [
+  PHALA_IN,
+  { who: "you", ask: true, icon: "ask", t: "Confirm the domain", d: "It asks you to confirm <code>{{DOMAIN}}</code>, which can't be changed later." },
+  CVM_FILES("for your domain"),
+  KEY("grep"),
+  RENT,
+  { who: "you", icon: "dns", t: "Add two DNS records", d: "A CNAME and a TXT record. Add them as soon as your agent gives you the values. On Cloudflare, set both to <b>DNS only</b>." },
+  {
+    who: "agent",
+    icon: "agent",
+    t: "Checks the relay",
+    d: "Once the server has its certificate, it checks HTTPS, joining and chats, and that notifications are turned on. With the records in right away, that's about three minutes. If the server looked before they existed, it can take half an hour, and after that your agent restarts it once.",
+  },
+  JOIN_AT("{{RELAY_URL}}"),
+  PHONE(PAIR),
+];
+// confidential-vm.md, private: the name (3P), the files and passwords (2 to 5P), the Tailscale key (4P), the server (6), the check (7P)
+const CVM_PRIVATE_EXPECT: Expect[] = [
+  PHALA_IN,
+  { who: "you", ask: true, icon: "ask", t: "Confirm the name", d: "It asks you to confirm <code>{{DOMAIN}}</code>, which can't be changed later." },
+  CVM_FILES("for a private network"),
+  KEY("grep"),
+  {
+    who: "you",
+    icon: "key",
+    t: "Add your Tailscale key",
+    d: "It asks you to set up the tag and the auth key in Tailscale's admin console. Then run the command it gives you in your own terminal, and paste the key there. It goes into the private file, unprinted, and your agent never sees it.",
+  },
+  RENT,
+  {
+    who: "agent",
+    icon: "agent",
+    t: "Checks the relay",
+    d: "Once the server is on your Tailscale network, it checks HTTPS through Tailscale, joining and chats, that notifications are turned on, and that nothing answers on Phala's own address for the server.",
+  },
+  TS_JOIN,
+  PHONE(`${PAIR} Your phone needs Tailscale on.`),
+];
+
 export const AGENT_TRACKS: Record<Track, AgentTrack> = {
   vps: {
     ready: [
@@ -196,6 +275,32 @@ export const AGENT_TRACKS: Record<Track, AgentTrack> = {
     prompt:
       "Use the self-host-buzz skill to set up a Buzz relay on my server, public on the internet. It's a fresh Ubuntu 24.04 VPS; SSH in as <user>@<server IP>. Domain: {{DOMAIN}}. {{OWNER}} The skill is at {{SKILL_URL}}.",
     expect: SERVER,
+  },
+  cvm: {
+    ready: [
+      PHALA,
+      DOCKER_NODE,
+      {
+        t: "<b>A domain</b> whose DNS you can edit. You add two records once the server runs.",
+        warn: FOREVER("domain"),
+        more: {
+          label: "Which records",
+          t: "A CNAME that points your name at Phala's gateway, and a TXT record that names your server. Your agent gives you both values once the server runs. Add them right away: the server looks for them about a minute after it starts. On Cloudflare, set both to <b>DNS only</b>.",
+        },
+      },
+      APP,
+      OWNER_KEY,
+      AGENT,
+    ],
+    prompt:
+      "Use the self-host-buzz skill to set up a Buzz relay in a confidential VM on Phala Cloud, public on the internet. Domain: {{DOMAIN}}. {{OWNER}} The skill is at {{SKILL_URL}}.",
+    expect: CVM_EXPECT,
+  },
+  "cvm-private": {
+    ready: [PHALA_PRIVATE, DOCKER_NODE, PRIVATE_READY[0], CVM_TS_KEY, TS_HERE, CVM_TS_NAME, APP, OWNER_KEY, AGENT],
+    prompt:
+      "Use the self-host-buzz skill to set up a Buzz relay in a confidential VM on Phala Cloud, reachable only on my Tailscale network. Tailscale name: {{DOMAIN}}. I'll add the Tailscale auth key myself when you ask. {{OWNER}} The skill is at {{SKILL_URL}}.",
+    expect: CVM_PRIVATE_EXPECT,
   },
   "own-public": {
     ready: [
@@ -365,10 +470,13 @@ export const OP_ASKS: Record<AskKey, string> = {
 const SSH_VPS = "My Buzz relay is at {{DOMAIN}}. It runs on a VPS. SSH in as <user>@<server IP>.";
 const SSH_OWN = "My Buzz relay is at {{DOMAIN}}. It runs on my own machine. SSH in as <user>@<machine address>.";
 const KUBE = "My Buzz relay is at {{DOMAIN}}. It runs on my Kubernetes cluster. The Helm values file is in <folder>.";
+const PHALA_VM = "My Buzz relay is at {{DOMAIN}}. It runs in a confidential VM on Phala Cloud named buzz, with no SSH.";
 /** The start of every operations prompt: which relay, and how the agent reaches it. */
 export const OP_WHERE: Record<Track, string> = {
   vps: SSH_VPS,
   "vps-private": SSH_VPS,
+  cvm: PHALA_VM,
+  "cvm-private": PHALA_VM,
   "own-public": SSH_OWN,
   "own-private": SSH_OWN,
   practice: "My Buzz relay is a local test on this machine.",
@@ -389,8 +497,12 @@ export interface OpDetail {
   /** the skill has no steps for it on this setup: no prompt, only the why */
   manual?: boolean;
 }
-export type OpSetup = "compose" | "k8s";
-export const opSetup = (t: Track): OpSetup => (t === "k8s" || t === "k8s-private" ? "k8s" : "compose");
+export type OpSetup = "compose" | "k8s" | "cvm";
+export const opSetup = (t: Track): OpSetup => (t === "k8s" || t === "k8s-private" ? "k8s" : t === "cvm" || t === "cvm-private" ? "cvm" : "compose");
+/** A task worded for one kind of setup: a confidential VM has no backup to take before an upgrade. */
+export const OP_TASK_ASKS: Partial<Record<OpSetup, Partial<Record<OpTask, string>>>> = {
+  cvm: { upgrade: "upgrade it to the image the skill recommends, as the Confidential VM section of references/operations.md says." },
+};
 
 const UPGRADE_WHY =
   "Back up first. The relay changes its database when it starts on a new image. Going back to the old image then means restoring the backup, and you lose anything posted after it.";
@@ -412,6 +524,7 @@ export interface FlowStep {
 const CHECK_BACK =
   "The block prints <code>restored</code> and starts Buzz. <code>./run.sh list-members</code> then lists the members from before, and your messages and files are back. Anything after the backup is gone, so add again anyone who joined since and make new invite links. If <code>restored</code> doesn't print, Buzz stays stopped. Read the Restore step in the skill's <code>operations.md</code> before you start it again.";
 export const OP_FLOWS: Record<OpSetup, Partial<Record<"backup" | "restore", FlowStep[]>>> = {
+  cvm: {},
   compose: {
     backup: [
       {
@@ -461,6 +574,24 @@ export const OP_FLOWS: Record<OpSetup, Partial<Record<"backup" | "restore", Flow
 };
 
 export const OP_DETAILS: Record<OpSetup, Record<OpTask, OpDetail>> = {
+  // operations.md, Confidential VM: no SSH, so nothing copies the data out. An upgrade updates the same server
+  // in place, which kept the data, the instance ID, the certificate and the relay key in the second Phala test.
+  cvm: {
+    backup: {
+      why: "This guide doesn't cover backups on a confidential VM yet. There's no SSH, so nothing here can copy the data out. Deleting the server deletes the community.",
+      manual: true,
+    },
+    restore: { why: "With no backups, there's nothing to restore on a confidential VM yet. A restart keeps the data.", manual: true },
+    upgrade: {
+      why: "There's no backup on a confidential VM, so an upgrade can't be undone. The relay changes its database when it starts on a new image.",
+      steps: [
+        asks("It asks for your OK before it changes the server."),
+        agent("It builds the new file from the newer bundle and image, and goes through what changed with you."),
+        agent("It updates the same server in place. Members lose the connection for about 90 seconds, and phones keep their notifications."),
+        agent("It checks that it's still the same server, now running the new file, and that the relay passes its checks again."),
+      ],
+    },
+  },
   compose: {
     backup: {
       why: "The backup saves the database, uploaded files, git repositories and the <code>.env</code> file into one folder. The <code>.env</code> file holds the passwords and the relay key.",

@@ -1,0 +1,57 @@
+# HTTPS inside the confidential VM for your own domain. Layer it after phala.yml
+# (references/confidential-vm.md has the command).
+#
+# dstack-ingress ends TLS inside the VM and gets its certificate with TLS-ALPN-01, so no
+# DNS token goes into the VM. It routes by name only, not by path, so a small Caddy behind
+# it splits the traffic with Block's own two Caddyfile lines: /pair to the pairing service,
+# everything else to the relay. It needs two DNS records, added by hand: a CNAME to Phala's
+# gateway and a TXT record naming this server. At Cloudflare, set them to "DNS only".
+# The relay gets no public port of its own: the only way in is this HTTPS service.
+#
+# The setup fills in DOMAIN, the host name phala.yml uses.
+services:
+  relay:
+    ports: !reset []
+  router:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    # Phala takes no file but this one, so the Caddyfile travels in the environment.
+    environment:
+      CADDYFILE: |
+        {
+          auto_https off
+          admin off
+        }
+        :80 {
+          encode zstd gzip
+          reverse_proxy /pair* pair-relay:5000
+          reverse_proxy relay:3000
+        }
+    entrypoint: ["/bin/sh", "-c", "printf '%s' \"$$CADDYFILE\" > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+    depends_on:
+      relay:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - buzz-net
+  dstack-ingress:
+    image: ghcr.io/dstack-tee/dstack-ingress:2.8@sha256:60e682449534715a2f2e5b72326ca4229209c8e26c931c6f34d27e02200ac086
+    environment:
+      CHALLENGE_TYPE: tls-alpn-01
+      DOMAIN: buzz.example.com
+      TARGET_ENDPOINT: router:80
+      GATEWAY_DOMAIN: gateway.${DSTACK_GATEWAY_DOMAIN}
+    ports:
+      - "443:443"
+    volumes:
+      - /var/run/dstack.sock:/var/run/dstack.sock
+      - buzz-cert-data:/etc/letsencrypt
+      - buzz-evidences:/evidences
+    depends_on:
+      - router
+    restart: unless-stopped
+    networks:
+      - buzz-net
+
+volumes:
+  buzz-cert-data:
+  buzz-evidences:

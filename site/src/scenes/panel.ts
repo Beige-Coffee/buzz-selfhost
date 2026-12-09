@@ -7,8 +7,8 @@ export function mountPanel(host: HTMLElement): void {
   host.innerHTML = `
     <p class="vl-pick"><span>Running on</span><b data-picked></b><a href="#where">Change</a></p>
     <div class="vl-row">
-      <label class="vl-field" data-tracks="vps vps-private own-public own-private k8s k8s-private">
-        <span><b data-tracks="vps own-public k8s">Domain</b><b data-tracks="vps-private own-private k8s-private">Tailscale name</b><i class="vl-perm" title="Can't be changed later: Buzz stores your community under this exact address, and a different one later starts a new, empty community.">permanent</i></span>
+      <label class="vl-field" data-tracks="vps vps-private cvm cvm-private own-public own-private k8s k8s-private">
+        <span><b data-tracks="vps cvm own-public k8s">Domain</b><b data-tracks="vps-private cvm-private own-private k8s-private">Tailscale name</b><i class="vl-perm" title="Can't be changed later: Buzz stores your community under this exact address, and a different one later starts a new, empty community.">permanent</i></span>
         <input name="domain" placeholder="buzz.example.org" autocomplete="off" spellcheck="false" value="${attr(v.domain)}">
       </label>
       <label class="vl-field">
@@ -111,6 +111,8 @@ function linkValues(panel: HTMLElement): void {
 export const PICK: Record<Track, string> = {
   vps: "A VPS, on the internet",
   "vps-private": "A VPS, on a private network",
+  cvm: "A confidential VM, on the internet",
+  "cvm-private": "A confidential VM, on a private network",
   "own-public": "Your hardware, on the internet",
   "own-private": "Your hardware, on a private network",
   practice: "A local test, on this computer",

@@ -41,6 +41,18 @@ export const SUMMARIES: Record<string, string> = {
   "kubernetes-P5": "Copy the relay's key from its Kubernetes Secret into a password manager.",
   "kubernetes-P6": "Check that the relay answers on its Tailscale name, and that nothing is public.",
 
+  "confidential-vm-1": "Make a Phala Cloud account, and sign this computer in to it.",
+  "confidential-vm-2": "Download Block's bundle at the tested version, plus the guide's three Phala files.",
+  "confidential-vm-3": "Write your domain, your npub and the relay's pinned image into the Phala files.",
+  "confidential-vm-3P": "Write your Tailscale name, your npub and the relay's pinned image into the Phala files.",
+  "confidential-vm-4": "Make the passwords and the relay key in a private file, without printing them.",
+  "confidential-vm-4P": "Make a Tailscale auth key, and add it to the private file yourself.",
+  "confidential-vm-5": "Combine Block's file and the two Phala files into the one file Phala runs.",
+  "confidential-vm-5P": "Combine Block's file and the two Phala files for a private network into the one file Phala runs.",
+  "confidential-vm-6": "Rent the confidential VM and start Buzz in it.",
+  "confidential-vm-7": "Point your domain at Phala's gateway, so the server gets its HTTPS certificate.",
+  "confidential-vm-7P": "Check that the Tailscale name leads to the server, and that nothing answers on Phala's own name for it.",
+
   "skill-3": "Run the guide's checks against your relay from your computer.",
   "skill-4": "Join your community from Buzz with your key.",
 };

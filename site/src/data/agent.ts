@@ -180,9 +180,9 @@ const PRIVATE: Expect[] = [
   PHONE(`${PAIR} Your phone needs Tailscale on.`),
 ];
 
-// confidential-vm.md: what this setup gives up, as its Tradeoff tip on the cards says
+// confidential-vm.md: what this setup gives up, as its tip beside Which cloud? says (cloud.ts)
 const CVM_LIMITS =
-  "No SSH, and logs stay off, because turning them on publishes them. No backups: deleting the server deletes the community, and an upgrade can't be undone. You trust Intel's chip and Phala's key service, and it isn't built to stop someone with physical access to the server.";
+  "No SSH, and logs stay off, because turning them on publishes them. No backups: deleting the server deletes the community, and an upgrade can't be undone. You trust Intel's chip and Phala's key service, and it isn't built to stop someone with physical access to the server. Attackers got into Phala's systems twice in 2026: in November they stole an old master key of its key service, and Phala replaced it.";
 const PHALA: Ready = {
   t: "<b>A Phala Cloud account</b> with billing set up. Your agent rents the server there once you say yes.",
   key: `Make it at <a href="https://cloud.phala.com">cloud.phala.com</a>. The server costs about $0.12 an hour, billed by the minute, so about $87 a month, until you delete it. You sign your computer in to Phala yourself, in your browser.`,
@@ -258,7 +258,89 @@ const CVM_PRIVATE_EXPECT: Expect[] = [
   PHONE(`${PAIR} Your phone needs Tailscale on.`),
 ];
 
+// confidential-vm-aws.md: what this setup gives up, as its tip beside Which cloud? says (cloud.ts)
+const AWS_LIMITS =
+  "The disk key stays on your computer, so after every restart the community stays down until you unlock it. The chip's proof covers the firmware AWS starts the server with, not its disk: AWS could change the disk to catch your key at the next unlock. You trust AMD's chip and AWS, and it isn't built to stop someone with physical access to the server.";
+// confidential-vm-aws.md step A1: a paid plan, and `aws login` in the reader's own browser
+const AWS: Ready = {
+  t: "<b>An AWS account</b> on a paid plan, and the AWS CLI on your computer. Your agent rents the server there once you say yes.",
+  key: `The free plan doesn't offer these servers. Install the <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">AWS CLI</a>, version 2.32 or later. The server costs about $76 a month, billed by the second, until you delete it. You sign your computer in to AWS yourself, in your browser.`,
+  more: { label: "What you give up", t: AWS_LIMITS },
+};
+const AWS_PRIVATE: Ready = {
+  ...AWS,
+  more: {
+    label: "What you give up",
+    t: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good. ${AWS_LIMITS}`,
+  },
+};
+// confidential-vm-aws.md step A5: the reader saves the disk key; the agent never prints it
+const VAULT: Ready = {
+  t: "<b>A password manager</b> for the disk key. Your agent makes the key on your computer, and you save a copy.",
+  warn: { label: "Lose it and the community is gone", t: "The key exists only on your computer and in your password manager. Without it, nobody can unlock the disk, AWS included." },
+};
+const AWS_IN: Expect = { who: "you", icon: "lock", t: "Sign in to AWS", d: "It runs <code>aws login</code>, which opens your browser. You sign in there yourself." };
+const AWS_RENT: Expect = { who: "you", ask: true, icon: "ask", t: "Approve the server", d: "It asks before it rents the server, with SEV-SNP on, which costs about $76 a month until you delete it." };
+const PROOF: Expect = {
+  who: "agent",
+  icon: "agent",
+  t: "Checks the chip's proof",
+  d: "On your computer, before any key goes in: SEV-SNP is on, AMD signed the report, and the report measures AWS's published firmware.",
+};
+const DISK_KEY: Expect = {
+  who: "you",
+  icon: "key",
+  t: "Save the disk key",
+  d: "Your agent encrypts Buzz's disk with a key made on your computer. Run the <code>base64</code> command it gives you in your own terminal, and save the line in your password manager.",
+};
+const UNLOCK: Expect = {
+  who: "you",
+  icon: "lock",
+  t: "Unlock after every restart",
+  d: "After a restart, Buzz stays down until you ask your agent to check the proof again and unlock the disk. AWS emails you before its planned maintenance.",
+};
+// confidential-vm-aws.md A1 to A5, then compose.md in server mode
+const AWS_EXPECT: Expect[] = [
+  AWS_IN,
+  { who: "you", ask: true, icon: "ask", t: "Confirm the domain", d: "It asks you to confirm <code>{{DOMAIN}}</code>, which can't be changed later." },
+  AWS_RENT,
+  { who: "you", icon: "dns", t: "Point your domain at the server", d: "An A record for <code>{{DOMAIN}}</code> to the address your agent gives you. On Cloudflare, set it to <b>DNS only</b>." },
+  PROOF,
+  DISK_KEY,
+  INSTALL,
+  SSH_KEY,
+  SERVER[3],
+  JOIN_AT("{{RELAY_URL}}"),
+  PHONE(PAIR),
+  UNLOCK,
+];
+// confidential-vm-aws.md A1 to A5, then compose.md in private mode
+const AWS_PRIVATE_EXPECT: Expect[] = [AWS_IN, AWS_RENT, PROOF, DISK_KEY, ...PRIVATE, UNLOCK];
+
 export const AGENT_TRACKS: Record<Track, AgentTrack> = {
+  "cvm-aws": {
+    ready: [
+      AWS,
+      {
+        t: "<b>A domain</b> whose DNS you can edit. You add an A record once the server runs.",
+        warn: FOREVER("domain"),
+        more: DNS("the server's address, which your agent gives you", "Add it when your agent gives you the address, and don't open the address anywhere before that"),
+      },
+      VAULT,
+      APP,
+      OWNER_KEY,
+      AGENT,
+    ],
+    prompt:
+      "Use the self-host-buzz skill to set up a Buzz relay in a confidential VM on AWS, public on the internet. Region: us-east-2. Domain: {{DOMAIN}}. {{OWNER}} The skill is at {{SKILL_URL}}.",
+    expect: AWS_EXPECT,
+  },
+  "cvm-aws-private": {
+    ready: [AWS_PRIVATE, ...PRIVATE_READY, TS_HERE, TS_NAME, VAULT, APP, OWNER_KEY, AGENT],
+    prompt:
+      "Use the self-host-buzz skill to set up a Buzz relay in a confidential VM on AWS, reachable only on my Tailscale network. Region: us-east-2. Tailscale name: {{DOMAIN}}. A Tailscale auth key is in <key file>. {{OWNER}} The skill is at {{SKILL_URL}}.",
+    expect: AWS_PRIVATE_EXPECT,
+  },
   vps: {
     ready: [
       {
@@ -471,12 +553,15 @@ const SSH_VPS = "My Buzz relay is at {{DOMAIN}}. It runs on a VPS. SSH in as <us
 const SSH_OWN = "My Buzz relay is at {{DOMAIN}}. It runs on my own machine. SSH in as <user>@<machine address>.";
 const KUBE = "My Buzz relay is at {{DOMAIN}}. It runs on my Kubernetes cluster. The Helm values file is in <folder>.";
 const PHALA_VM = "My Buzz relay is at {{DOMAIN}}. It runs in a confidential VM on Phala Cloud named buzz, with no SSH.";
+const AWS_VM = "My Buzz relay is at {{DOMAIN}}. It runs in a confidential VM on AWS; its SSH key, disk key and address are in ~/buzz-aws on this computer.";
 /** The start of every operations prompt: which relay, and how the agent reaches it. */
 export const OP_WHERE: Record<Track, string> = {
   vps: SSH_VPS,
   "vps-private": SSH_VPS,
   cvm: PHALA_VM,
   "cvm-private": PHALA_VM,
+  "cvm-aws": AWS_VM,
+  "cvm-aws-private": AWS_VM,
   "own-public": SSH_OWN,
   "own-private": SSH_OWN,
   practice: "My Buzz relay is a local test on this machine.",

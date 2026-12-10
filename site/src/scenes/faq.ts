@@ -688,11 +688,12 @@ const GROUPS: [string, Question[]][] = [
             `Give as few people as possible access to the server. Encrypt your backups. Consider a private network, where the relay has no public address. Phone notifications carry no message text. Block's gateway does see your relay's public key, your server's IP address and when it wakes which phone. See <a href="#operations" data-q-link="block">What still depends on Block?</a>`,
           ) +
           // a VPS provider holds the keys to its own disk encryption; a confidential VM's disk key comes from Phala's
-          // key service only after the VM's attestation (tests/README.md, the Phala runs of 2026-12-09)
+          // key service only after the VM's attestation, or on AWS from the owner's computer after they check the
+          // chip's report (tests/README.md, the Phala and AWS runs of 2026-12-09)
           note("<b>Your hosting provider can read them too.</b> Its staff can open a console on your server or copy its disk.") +
           note("<b>Its disk encryption doesn't keep it out.</b> The provider holds that key.") +
           note(
-            `<b>A confidential VM does.</b> The chip encrypts its memory, and its disk unlocks only for a server that proves what it runs. You trust Intel and Phala instead. Pick it in <a href="#where">Pick where your relay runs</a>.`,
+            `<b>A confidential VM does.</b> The chip encrypts its memory, and its disk opens only with a key the provider never sees: on AWS, one from your computer; on Phala Cloud, one its key service gives a server that proves what it runs. You trust AMD and AWS, or Intel and Phala, instead. Pick it in <a href="#where">Pick where your relay runs</a>.`,
           ) +
           // TEE.fail, October 2025: keys pulled from Intel TDX and AMD SEV-SNP with a DDR5 interposer; both call physical attacks out of scope
           note(
@@ -751,7 +752,7 @@ const GROUPS: [string, Question[]][] = [
         a: (t) =>
           rec(
             `Your agent upgrades to the relay version this guide has tested. Watch the relay releases in block/buzz on GitHub for security fixes. ${
-              t === "cvm" || t === "cvm-private" ? "A confidential VM has no backup to go back to, so check first" : "Back up first, and check"
+              t === "cvm" || t === "cvm-private" ? "A confidential VM on Phala Cloud has no backup to go back to, so check first" : "Back up first, and check"
             } that the new relay version works with the Buzz app your members use.`,
           ) + taskHTML("upgrade", t),
       },

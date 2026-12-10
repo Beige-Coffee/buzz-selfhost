@@ -101,7 +101,31 @@ adds Traefik and cert-manager), and a domain at the ingress; `<ip>.sslip.io` wor
 KUBECONFIG=path/to/kubeconfig BUZZ_CLI=path/to/buzz bash tests/smoke-k8s.sh <domain> [image-tag]
 ```
 
-## Confidential VM: no script yet
+## Confidential VM on AWS: by hand
+
+`references/confidential-vm-aws.md` steps A1 to A6 on two `m6a.large` servers with SEV-SNP, then
+`smoke.sh` and `smoke-private.sh` on them as on any server, on 2026-12-09. It needs an AWS account on a paid plan, the AWS
+CLI, a domain whose DNS you can edit or a Tailscale auth key, an iPhone for the phone checks, and
+about $0.10 an hour for each server while it runs. The two run logs are in `runs/`, from 2026-12-09
+at 23:55 and 23:56.
+
+## Results, 2026-12-09: a confidential VM on AWS
+
+A public server (HTTPS on a domain) and a private one (Tailscale only), at once, in us-east-2, with
+Block's bundle unchanged and the tested image `0.3.0`. Both passed: SEV-SNP on, the chip's report
+checked on the Mac (AMD's chain, a fresh random value, debug off) with the measurement of AWS's
+firmware release 20260814, the data disk in LUKS2 with its key never on a server disk, and
+`smoke.sh` (135 passed on the public server, 56 on the private one). Five reboots each came back
+locked, with Docker and Tailscale stopped and the relay silent, until `buzz-disk unlock`; after it,
+`check-relay.sh` passed and the messages from before were there. The public server also passed a
+stop and start onto new hardware with the same Elastic IP and the same measurement, an upgrade to a
+newer image from main, and a backup, wipe and restore. Notifications reached a locked iPhone from
+both, the private one on the second try: the first mention went out seconds after the phone's owner
+joined the channel, as in the Phala run. A scan of each boot disk, files and raw device, found none
+of the 7 secrets in `.env` and no message text. Not run on the private server: the upgrade, the
+backup and the stop and start. Two servers for about 35 minutes each cost about $0.13.
+
+## Confidential VM on Phala Cloud: no script yet
 
 Block's bundle in a confidential VM on Phala Cloud, run by hand from `references/confidential-vm.md`
 and the Confidential VM upgrade in `references/operations.md`, on 2026-12-09. It needs a Phala Cloud

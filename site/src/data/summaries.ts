@@ -52,6 +52,13 @@ export const SUMMARIES: Record<string, string> = {
   "confidential-vm-6": "Rent the confidential VM and start Buzz in it.",
   "confidential-vm-7": "Point your domain at Phala's gateway, so the server gets its HTTPS certificate.",
   "confidential-vm-7P": "Check that the Tailscale name leads to the server, and that nothing answers on Phala's own name for it.",
+  "confidential-vm-aws-A1": "Make an AWS account, and sign this computer in to it.",
+  "confidential-vm-aws-A2": "Rent the server with SEV-SNP on, and a second disk for Buzz's data.",
+  "confidential-vm-aws-A3": "Remove AWS's agent, and keep Docker and Tailscale off until the disk is unlocked.",
+  "confidential-vm-aws-A4": "Check the chip's signed report on your computer before any key goes in.",
+  "confidential-vm-aws-A5": "Encrypt the data disk with a key made on your computer, then follow the VPS steps.",
+  "confidential-vm-aws-A6": "After any restart, check the report again, then unlock the disk from your computer.",
+  "confidential-vm-aws-shutting-it-down-on-aws": "Delete the server, its address, its firewall rules and its key pair on AWS.",
 
   "skill-3": "Run the guide's checks against your relay from your computer.",
   "skill-4": "Join your community from Buzz with your key.",

@@ -21,6 +21,10 @@ Before step 1, tell the user what this setup doesn't do yet, and go on only if t
 - **Trust.** The user trusts Intel's chip and Phala's key service instead of the hosting company.
   It isn't built to stop someone with physical access to the server: in 2025, researchers pulled
   keys out of these chips with a device on the server's memory (TEE.fail).
+- **Phala's 2026 breaches.** Attackers got into Phala's systems twice in 2026. In November they
+  stole an old master key of its key service, which Phala replaced on November 6
+  (https://phala.com/posts/phala-november-detailed-incident-report). AWS is the other cloud this
+  skill covers ([confidential-vm-aws.md](confidential-vm-aws.md)).
 - **Cost.** About $0.12 an hour, billed by the minute, so about $87 a month, until the server is
   deleted.
 - **A private network (`private`).** Every device that uses Buzz needs Tailscale, phones included,

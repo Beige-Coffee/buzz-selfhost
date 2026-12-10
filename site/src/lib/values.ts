@@ -9,7 +9,20 @@ export type OwnMode = "public" | "practice";
 /** Who can reach a server you run: anyone on the internet (members only), or only devices on a private network. */
 export type Reach = "public" | "private";
 /** A path, narrowed: a server is public or on a private network (Tailscale); own hardware can also be practice. */
-export type Track = "vps" | "vps-private" | "cvm" | "cvm-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
+/** A confidential VM runs on AWS or on Phala Cloud: `cvm` and `cvm-private` are Phala's, the `cvm-aws` ones AWS's. */
+export type Cloud = "aws" | "phala";
+export type Track =
+  | "vps"
+  | "vps-private"
+  | "cvm"
+  | "cvm-private"
+  | "cvm-aws"
+  | "cvm-aws-private"
+  | "own-public"
+  | "own-private"
+  | "practice"
+  | "k8s"
+  | "k8s-private";
 /** How the reader sets it up: an agent runs the skill, or they follow the steps by hand. */
 export type Mode = "agent" | "steps";
 
@@ -17,6 +30,7 @@ export interface Values {
   path: Path;
   ownMode: OwnMode;
   reach: Reach;
+  cloud: Cloud;
   domain: string;
   npub: string;
   tag: string;
@@ -31,7 +45,7 @@ export interface Values {
 export const DEFAULT_TAG = skill.pin.tag;
 const OLD_DEFAULT_TAGS = ["sha-53a1210", "sha-83aab8c", "sha-d1b7da4", "sha-30873ba", "sha-e8781ca", "sha-744f394"];
 const KEY = "buzz-selfhost-values-v2";
-const DEFAULTS: Values = { path: "vps", ownMode: "public", reach: "public", domain: "", npub: "", tag: "", mode: "agent" };
+const DEFAULTS: Values = { path: "vps", ownMode: "public", reach: "public", cloud: "aws", domain: "", npub: "", tag: "", mode: "agent" };
 const PATHS: Path[] = ["vps", "cvm", "own", "k8s"];
 
 let state: Values = load();
@@ -55,6 +69,11 @@ function load(): Values {
   const reach = location.hash.match(/reach=(public|private)/);
   if (reach) v.reach = reach[1] as Reach;
   if (v.reach !== "private") v.reach = "public";
+  const cloud = location.hash.match(/cloud=(aws|phala)/);
+  if (cloud) v.cloud = cloud[1] as Cloud;
+  // links from before AWS (2026-12-10) name no cloud: they were Phala's
+  else if (/path=cvm/.test(location.hash)) v.cloud = "phala";
+  if (v.cloud !== "phala") v.cloud = "aws";
   if (v.mode !== "steps") v.mode = "agent";
   // a link to a step opens the step-by-step guide
   if (/[#&]to=(?:step-|commands|fixes)/.test(location.hash) || /^#(?:commands|fixes)$/.test(location.hash)) v.mode = "steps";
@@ -74,9 +93,13 @@ export function trackHash(track: Track): string {
     case "vps-private":
       return "path=vps&reach=private";
     case "cvm":
-      return "path=cvm&reach=public";
+      return "path=cvm&cloud=phala&reach=public";
     case "cvm-private":
-      return "path=cvm&reach=private";
+      return "path=cvm&cloud=phala&reach=private";
+    case "cvm-aws":
+      return "path=cvm&cloud=aws&reach=public";
+    case "cvm-aws-private":
+      return "path=cvm&cloud=aws&reach=private";
     case "own-public":
       return "path=own&own=public&reach=public";
     case "own-private":
@@ -91,8 +114,10 @@ export function trackHash(track: Track): string {
 }
 
 /** Tracks that run the compose bundle on a machine you control. */
-export const COMPOSE_TRACKS: Track[] = ["vps", "vps-private", "own-public", "own-private", "practice"];
-export const isPrivate = (t: Track) => t === "vps-private" || t === "cvm-private" || t === "own-private" || t === "k8s-private";
+export const COMPOSE_TRACKS: Track[] = ["vps", "vps-private", "cvm-aws", "cvm-aws-private", "own-public", "own-private", "practice"];
+export const isPrivate = (t: Track) => t === "vps-private" || t === "cvm-private" || t === "cvm-aws-private" || t === "own-private" || t === "k8s-private";
+/** The confidential VM's four setups, on either cloud. */
+export const isCvm = (t: Track) => t === "cvm" || t === "cvm-private" || t === "cvm-aws" || t === "cvm-aws-private";
 
 export function getValues(): Values {
   return state;
@@ -101,7 +126,7 @@ export function getValues(): Values {
 export function trackOf(v: Values = state): Track {
   if (v.path === "own") return v.ownMode === "practice" ? "practice" : v.reach === "private" ? "own-private" : "own-public";
   if (v.path === "vps") return v.reach === "private" ? "vps-private" : "vps";
-  if (v.path === "cvm") return v.reach === "private" ? "cvm-private" : "cvm";
+  if (v.path === "cvm") return v.cloud === "phala" ? (v.reach === "private" ? "cvm-private" : "cvm") : v.reach === "private" ? "cvm-aws-private" : "cvm-aws";
   return v.reach === "private" ? "k8s-private" : "k8s";
 }
 

@@ -31,6 +31,20 @@ const PUBLIC = "public URL, members only";
 /** A card's setups: a local test isn't one, it has its own line under the cards. */
 type CardTrack = Exclude<Track, "practice">;
 
+/**
+ * A confidential VM's card shows both clouds at once, and the guide below asks which (the owner's pick of
+ * 2026-12-10, "1C"). Each cloud's own facts and what it gives up are in cloud.ts.
+ */
+const CVM_CARD = (priv: boolean) => ({
+  reach: priv ? "On: only devices on your Tailscale network" : `Off: ${PUBLIC}`,
+  facts: [
+    ["Relay key", "Sealed, or on a disk only you unlock"],
+    ["Best for", priv ? "Teams that rent, want nothing public, and don't want the host to read their data" : "Teams that rent, and don't want the host to read their data"],
+    ["Cost a month", priv ? "About $76 to $87" : "About $76 to $87, plus a domain"],
+    ["Tradeoff", "Depends on the cloud, in the guide below"],
+  ] as [string, string][],
+});
+
 /** What each pick means, for every card's setup: shown in its card, and the reach line under the switch. */
 const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
   vps: {
@@ -78,24 +92,10 @@ const FACTS: Record<CardTrack, { reach: string; facts: [string, string][] }> = {
       ["Tradeoff", "You restore backups with your own tools"],
     ],
   },
-  cvm: {
-    reach: `Off: ${PUBLIC}`,
-    facts: [
-      ["Relay key", "Sealed in the VM"],
-      ["Best for", "Teams that rent, and don't want the host to read their data"],
-      ["Cost a month", "About $87, plus a domain"],
-      ["Tradeoff", "No SSH or backups yet"],
-    ],
-  },
-  "cvm-private": {
-    reach: "On: only devices on your Tailscale network",
-    facts: [
-      ["Relay key", "Sealed in the VM"],
-      ["Best for", "Teams that rent, want nothing public, and don't want the host to read their data"],
-      ["Cost a month", "About $87"],
-      ["Tradeoff", "No SSH or backups yet"],
-    ],
-  },
+  cvm: CVM_CARD(false),
+  "cvm-private": CVM_CARD(true),
+  "cvm-aws": CVM_CARD(false),
+  "cvm-aws-private": CVM_CARD(true),
   "k8s-private": {
     reach: "On: only devices on your Tailscale network",
     facts: [
@@ -128,22 +128,6 @@ const keyTip = (k: Path) => `<span class="pa-qw pa-qw-key">
       <b>Relay key</b>
       <span class="pa-tip-row">The private key your relay signs its own events with, such as workflow messages and channel changes. Back it up and keep it secret: anyone with it can sign as your relay.</span>
       <button type="button" class="pa-tip-go" data-open="relay-key">What's a relay key? ↓</button>
-    </span>
-  </span>`;
-
-/**
- * What a confidential VM gives up, behind the icon beside its "Tradeoff", as confidential-vm.md says.
- * Phala tests, 2026-12-09; TEE.fail, October 2025. On a private network, Tailscale's row comes first.
- */
-const giveTip = (k: Path, t: CardTrack) => `<span class="pa-qw pa-qw-key pa-qw-give">
-    <button type="button" class="pa-q" aria-label="What does a confidential VM give up?" aria-expanded="false" aria-controls="pa-give-${k}">?</button>
-    <span class="pa-tip" id="pa-give-${k}">
-      <b>What you give up</b>
-      ${t === "cvm-private" ? `<span class="pa-tip-row"><i>Tailscale</i>Every member runs it, phones included. The Tailscale name is the community's address for good.</span>` : ""}
-      <span class="pa-tip-row"><i>No way in</i>No SSH, and logs stay off, because turning them on publishes them.</span>
-      <span class="pa-tip-row"><i>No backups</i>Nothing copies the data out. Deleting the server deletes the community, and an upgrade can't be undone.</span>
-      <span class="pa-tip-row"><i>Trust</i>You trust Intel's chip and Phala's key service. It isn't built to stop someone with physical access.</span>
-      <a class="pa-tip-go" href="#operations" data-q-link="read">Who can read your messages? ↓</a>
     </span>
   </span>`;
 
@@ -183,7 +167,7 @@ export function mountPaths(host: HTMLElement): void {
 
   /** The setup a card shows: its own switch decides. */
   const cardTrack = (k: Path): CardTrack => {
-    if (k === "cvm") return priv.cvm ? "cvm-private" : "cvm";
+    if (k === "cvm") return trackOf({ ...getValues(), path: "cvm", reach: priv.cvm ? "private" : "public" }) as CardTrack;
     if (k === "own") return priv.own ? "own-private" : "own-public";
     if (k === "k8s") return priv.k8s ? "k8s-private" : "k8s";
     return priv.vps ? "vps-private" : "vps";
@@ -206,7 +190,7 @@ export function mountPaths(host: HTMLElement): void {
       const f = FACTS[ct];
       card.querySelector<HTMLElement>("[data-dl]")!.innerHTML = f.facts
         .map(([dt, dd]) => {
-          const icon = dt === "Relay key" ? keyTip(k) : dt === "Tradeoff" && k === "cvm" ? giveTip(k, ct) : "";
+          const icon = dt === "Relay key" ? keyTip(k) : "";
           return `<div${dt === "Tradeoff" ? ' class="pa-trade"' : ""}><dt>${dt}${icon}</dt><dd>${dd}</dd></div>`;
         })
         .join("");

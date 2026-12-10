@@ -132,6 +132,17 @@
 .setup-choice button { padding: 9px 18px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 500 14.5px var(--sans); letter-spacing: -0.01em; color: var(--ink-2); transition: background 0.25s, color 0.25s, box-shadow 0.25s; }
 .setup-choice button:hover { color: var(--ink); }
 .setup-choice button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(24 20 14 / 8%), 0 0 0 1px var(--line); }
+/* a confidential VM's cloud, under the guide's heading (scenes/cloud.ts): the switch, then that cloud's facts as the cards show them */
+.cloud { margin: 22px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: #fafaf7; }
+.cl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.cl-q { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+.cloud .cl-choice { margin: 0; background: #ebebe5; }
+.cl-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.cl-dl div { display: grid; align-content: start; gap: 3px; }
+.cl-dl dt { position: relative; display: flex; align-items: center; gap: 6px; font: 500 10px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.cl-dl dd { margin: 0; font-size: 13.5px; line-height: 1.45; }
+/* opens downward: above it, the page's header would cover it */
+.cl-dl .pa-tip { left: auto; right: -12px; top: calc(100% + 8px); bottom: auto; }
 .setup-note { max-width: 37em; margin: 14px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); animation: mode-in 0.4s var(--ease) both; }
 .setup-checked { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
 .setup-checked code { font-size: 0.92em; }
@@ -202,6 +213,12 @@
 
 @media (max-width: 640px) {
   .setup-choice { display: flex; width: 100%; }
+  .cl-dl { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cl-dl div { grid-template-columns: 7.5em minmax(0, 1fr); align-items: baseline; gap: 10px; }
+  .cl-dl dt { position: static; }
+  .cloud { position: relative; }
+  .cl-dl .pa-qw-key { position: static; }
+  .cl-dl .pa-tip { left: 0; right: 0; width: auto; }
   .setup-choice button { flex: 1 1 auto; padding: 10px 12px; font-size: 14px; white-space: nowrap; }
   .fq-push-row { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .fq-pn { grid-template-columns: auto minmax(0, 1fr); justify-items: start; column-gap: 12px; padding: 16px 14px 12px; text-align: left; }

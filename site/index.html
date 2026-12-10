@@ -114,10 +114,13 @@
         <p class="sub" data-tracks="vps">Rent a Linux server, point your domain at it, and install Buzz on it.</p>
         <p class="sub" data-tracks="vps-private">Rent a Linux server and install Buzz on it, reachable only on your Tailscale network.</p>
       </div>
-      <div data-tracks="cvm cvm-private">
+      <div data-tracks="cvm cvm-private cvm-aws cvm-aws-private">
         <h2>Self-host on a confidential VM</h2>
+        <p class="sub" data-tracks="cvm-aws">Rent a confidential VM on AWS, whose chip keeps the host out of your server's memory, and run Buzz on a disk only you unlock, on your domain.</p>
+        <p class="sub" data-tracks="cvm-aws-private">Rent a confidential VM on AWS, whose chip keeps the host out of your server's memory, and run Buzz on a disk only you unlock, reachable only on your Tailscale network.</p>
         <p class="sub" data-tracks="cvm">Rent a confidential VM on Phala Cloud, whose chip keeps the host out of your data, and run Buzz in it on your domain.</p>
         <p class="sub" data-tracks="cvm-private">Rent a confidential VM on Phala Cloud, whose chip keeps the host out of your data, and run Buzz in it, reachable only on your Tailscale network.</p>
+        <div data-widget="cloud"></div>
       </div>
       <div data-tracks="own-public own-private practice">
         <h2 data-tracks="own-public own-private">Self-host on your hardware</h2>
@@ -140,7 +143,7 @@
       <p class="setup-checked" data-widget="checked"></p>
     </div>
 
-    <div class="guide-grid" data-tracks="vps vps-private cvm cvm-private own-public own-private practice k8s k8s-private">
+    <div class="guide-grid" data-tracks="vps vps-private cvm cvm-private cvm-aws cvm-aws-private own-public own-private practice k8s k8s-private">
       <aside class="guide-side"><div data-widget="panel"></div></aside>
       <div class="guide-steps">
         <div class="mode-agent"><div data-widget="agent"></div><p class="setup-see"><a href="#commands">See every command your agent runs</a><span>The skill's own steps, with your values filled in</span></p></div>

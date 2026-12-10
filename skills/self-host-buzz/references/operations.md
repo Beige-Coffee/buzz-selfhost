@@ -4,6 +4,9 @@
 
 Run these commands from `buzz/deploy/compose`, the bundle's folder. In `private` mode, leave out
 `BUZZ_COMPOSE_TLS=true`. That mode has no Caddy, and the flag would start Caddy on the public ports.
+On a confidential VM on AWS, run them as root while the disk is unlocked
+([confidential-vm-aws.md](confidential-vm-aws.md) step A6). Backups then land on the encrypted disk;
+a copy kept off the server needs its own encryption.
 
 - **Add a member.** Each member needs an npub. A member who made their key with nak
   has the npub it printed. Anyone else copies it from the Buzz app: in Buzz 1.0, Settings, Identity,

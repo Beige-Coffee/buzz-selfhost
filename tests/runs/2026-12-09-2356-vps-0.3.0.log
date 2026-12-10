@@ -1,0 +1,1030 @@
+# vps on 0.3.0, 2026-12-09 23:56 UTC
+# skill and tests at 6c2aed1
+# smoke.sh <ip> aws-test.testing123.dev 0.3.0 sha-4f6fa25
+
+===== Identities
+owner   <hex>
+member  npub1<masked>
+
+===== Server: the guide, top to bottom
+
+##### 1. Create the server
+PASS  x86_64
+PASS  4 GB RAM (7357452 kB)
+
+----- server
+$ uname -m; free -h
+x86_64
+               total        used        free      shared  buff/cache   available
+Mem:           7.0Gi       499Mi       6.4Gi       4.8Mi       376Mi       6.5Gi
+Swap:             0B          0B          0B
+(exit 0)
+
+##### 2. Point your domain at it
+
+----- dig
+$ dig +short aws-test.testing123.dev
+<ip>
+(exit 0)
+PASS  dig resolves to this server
+
+##### 3. Install Docker
+PASS  docker installed
+
+----- compose-version
+$ docker compose version
+Docker Compose version v5.8.1
+(exit 0)
+PASS  compose 5.8.1 >= 2.24.4
+
+##### 4. Get the deploy bundle
+
+----- bundle-commit
+$ git rev-parse HEAD
+75d38b6c2d5f357348288ded8c15aba15f765ea5
+(exit 0)
+PASS  bundle at the image's commit
+
+----- ls
+$ ls
+Caddyfile
+README.md
+compose.caddy.yml
+compose.dev.yml
+compose.yml
+run.sh
+(exit 0)
+PASS  ls
+
+##### 5. Fill in the random secrets
+
+----- secrets
+$ for name in $(grep 'CHANGE_ME_RANDOM' .env | cut -d= -f1); do
+$   sed -i.bak "s/^${name}=.*/${name}=$(openssl rand -hex 32)/" .env
+$ done && rm -f .env.bak
+(exit 0)
+PASS  no CHANGE_ME_RANDOM left
+
+##### 6. Generate the relay key
+PASS  relay key is 64 characters
+PASS  relay key is hex
+
+----- generate-key-format
+$ docker run --rm --entrypoint /usr/local/bin/buzz-admin ghcr.io/block/buzz:0.3.0 generate-key | sed -E 's/[0-9a-f]{64}/<64 hex>/'
+Public key:  <64 hex>
+Secret key:  <64 hex>
+
+Set BUZZ_PRIVATE_KEY to the secret key to use this identity.
+(exit 0)
+
+----- digest-0.3.0
+$ docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' ghcr.io/block/buzz:0.3.0
+ghcr.io/block/buzz@sha256:<hex>
+
+(exit 0)
+PASS  the image has the expected digest
+
+----- commit-0.3.0
+$ docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' ghcr.io/block/buzz:$TAG
+$ 
+75d38b6c2d5f357348288ded8c15aba15f765ea5
+(exit 0)
+PASS  the image was built from the commit the bundle is at
+
+##### 7. Set the owner
+
+----- owner
+$ sed -i.bak "s/^RELAY_OWNER_PUBKEY=.*/RELAY_OWNER_PUBKEY=<hex>/" .env && rm .env.bak
+(exit 0)
+PASS  no CHANGE_ME value lines
+
+##### 8. Set the URL and the version
+
+----- url
+$ sed -i.bak \
+$   -e "s|^BUZZ_IMAGE=.*|BUZZ_IMAGE=ghcr.io/block/buzz:0.3.0|" \
+$   -e "s|^BUZZ_DOMAIN=.*|BUZZ_DOMAIN=aws-test.testing123.dev|" \
+$   -e "s|^RELAY_URL=.*|RELAY_URL=wss://aws-test.testing123.dev|" \
+$   -e "s|^BUZZ_MEDIA_BASE_URL=.*|BUZZ_MEDIA_BASE_URL=https://aws-test.testing123.dev/media|" \
+$   -e "s|^BUZZ_MEDIA_SERVER_DOMAIN=.*|BUZZ_MEDIA_SERVER_DOMAIN=aws-test.testing123.dev|" \
+$   -e "s|^BUZZ_CORS_ORIGINS=.*|BUZZ_CORS_ORIGINS=tauri://localhost,http://tauri.localhost,https://aws-test.testing123.dev|" \
+$   .env && rm .env.bak
+(exit 0)
+
+----- url-check
+$ grep -E '^(BUZZ_IMAGE|BUZZ_DOMAIN|RELAY_URL|BUZZ_MEDIA_BASE_URL|BUZZ_MEDIA_SERVER_DOMAIN|BUZZ_CORS_ORIGINS)=' .env
+BUZZ_IMAGE=ghcr.io/block/buzz:0.3.0
+BUZZ_DOMAIN=aws-test.testing123.dev
+RELAY_URL=wss://aws-test.testing123.dev
+BUZZ_MEDIA_BASE_URL=https://aws-test.testing123.dev/media
+BUZZ_MEDIA_SERVER_DOMAIN=aws-test.testing123.dev
+BUZZ_CORS_ORIGINS=tauri://localhost,http://tauri.localhost,https://aws-test.testing123.dev
+(exit 0)
+PASS  six URL/version lines
+
+----- pair-url
+$ grep -q '^BUZZ_PAIRING_RELAY_URL=' .env || echo "BUZZ_PAIRING_RELAY_URL=wss://aws-test.testing123.dev/pair" >> .env
+(exit 0)
+PASS  pairing URL, one line
+
+----- push
+$ sed -i.bak "s/^BUZZ_PUSH_ENABLED=.*/BUZZ_PUSH_ENABLED=true/" .env && rm .env.bak
+(exit 0)
+
+----- push-check
+$ grep -E '^BUZZ_PUSH_(ENABLED|GATEWAY_DELIVERY_URL)=' .env
+BUZZ_PUSH_ENABLED=true
+BUZZ_PUSH_GATEWAY_DELIVERY_URL=https://push.buzz.xyz/v1/deliveries/apns
+(exit 0)
+PASS  phone notifications on, through Block's gateway
+
+##### 9. Bundle edits: MinIO images (bundles before Silo), phone pairing
+
+----- minio-grep
+$ grep -n 'image:.*quay.io/minio' compose.yml
+(exit 1)
+PASS  a Silo bundle: no MinIO edit, Silo's two images
+
+----- pair-service
+$ printf '%s\n' \
+$   '  pair-relay:' \
+$   '    image: ${BUZZ_IMAGE:-ghcr.io/block/buzz:main}' \
+$   '    entrypoint: ["/usr/local/bin/buzz-pair-relay"]' \
+$   '    environment: {BUZZ_PAIR_RELAY_BIND_ADDR: "0.0.0.0:5000"}' \
+$   '    ports: ["127.0.0.1:5000:5000"]' \
+$   '    restart: unless-stopped' \
+$   '    networks: [buzz-net]' |
+$   sed -i.bak '/^services:$/r /dev/stdin' compose.yml && rm compose.yml.bak
+$ 
+(exit 0)
+PASS  pairing service in compose.yml
+PASS  compose.yml still parses, with pair-relay
+
+----- pair-route
+$ sed -i.bak 's|^  reverse_proxy relay:3000$|  reverse_proxy /pair* pair-relay:5000\n  reverse_proxy relay:3000|' Caddyfile && rm Caddyfile.bak
+$ 
+(exit 0)
+PASS  Caddy routes /pair
+PASS  .env is private after the edits
+
+##### 10. Start it
+PASS  run.sh start returned 0 (47s)
+
+----- status
+$ BUZZ_COMPOSE_TLS=true ./run.sh status
+NAME                     IMAGE                                                                                                             COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+buzz-prod-caddy-1        caddy:2-alpine                                                                                                    "caddy run --config …"   caddy        26 seconds ago   Up 1 second               0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+buzz-prod-minio-1        pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex>   "/usr/bin/docker-ent…"   minio        30 seconds ago   Up 25 seconds (healthy)   9000/tcp
+buzz-prod-pair-relay-1   ghcr.io/block/buzz:0.3.0                                                                                          "/usr/local/bin/buzz…"   pair-relay   30 seconds ago   Up 24 seconds             3000/tcp, 8080/tcp, 9102/tcp, 127.0.0.1:5000->5000/tcp
+buzz-prod-postgres-1     postgres:17-alpine                                                                                                "docker-entrypoint.s…"   postgres     30 seconds ago   Up 23 seconds (healthy)   5432/tcp
+buzz-prod-redis-1        redis:7-alpine                                                                                                    "docker-entrypoint.s…"   redis        30 seconds ago   Up 24 seconds (healthy)   6379/tcp
+buzz-prod-relay-1        ghcr.io/block/buzz:0.3.0                                                                                          "/usr/local/bin/buzz…"   relay        26 seconds ago   Up 17 seconds (healthy)   3000/tcp, 8080/tcp, 9102/tcp
+(exit 0)
+PASS  relay up (healthy)
+PASS  postgres up (healthy)
+PASS  redis up (healthy)
+PASS  minio up (healthy)
+PASS  caddy up
+PASS  pair-relay up
+
+----- store-image
+$ docker compose ps --format '{{.Service}} {{.Image}}' minio
+minio pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex>
+(exit 0)
+PASS  the object store (service minio) runs Silo
+
+##### 11. Check that it answers
+
+----- liveness
+$ curl -fsS https://aws-test.testing123.dev/_liveness
+ok(exit 0)
+PASS  https liveness (5s including the certificate)
+
+----- cert
+$ echo | openssl s_client -connect aws-test.testing123.dev:443 -servername aws-test.testing123.dev 2>/dev/null | openssl x509 -noout -issuer -subject
+issuer=C = US, O = Let's Encrypt, CN = YE1
+subject=CN = aws-test.testing123.dev
+(exit 0)
+
+----- port3000
+$ curl -s -m 5 -o /dev/null -w '%{http_code}' http://<ip>:3000/_liveness || echo ' closed'
+000 closed
+(exit 0)
+PASS  port 3000 not reachable from outside
+
+----- cors
+$ curl -s -o /dev/null -D - -X OPTIONS https://aws-test.testing123.dev/info -H 'Origin: tauri://localhost' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization' | grep -i '^access-control-allow-origin'
+access-control-allow-origin: tauri://localhost
+(exit 0)
+PASS  CORS lets Buzz 0.X in
+PASS  phones reach the pairing service at /pair (WebSocket)
+
+----- port5000
+$ curl -s -m 5 -o /dev/null -w '%{http_code}' http://<ip>:5000/ || echo ' closed'
+000 closed
+(exit 0)
+PASS  port 5000 not reachable from outside
+
+passed: 34  failed: 0
+INFO  relay identity <hex> (from its NIP-11 document)
+INFO  community 616fc92f-3058-44d3-90a5-0d45cbe2dffd
+INFO  channel labels (nip-cl) on 0.3.0: Buzz 1.0's New chat works
+
+===== The owner is the owner
+
+----- list-members
+$ ./run.sh list-members
+pubkey                                                             role     added_by                                                           created_at
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+<hex>   owner    -                                                                  2026-12-09T23:59:19Z
+(exit 0)
+
+passed: 0  failed: 0
+PASS  RELAY_OWNER_PUBKEY became the owner
+
+===== Members post and read; a non-member is refused
+PASS  owner creates a channel
+PASS  owner posts
+
+----- add-member
+$ ./run.sh add-member npub1<masked> --role member
+added <hex> as member
+(exit 0)
+PASS  add-member
+
+passed: 1  failed: 0
+PASS  member joins the channel
+PASS  member posts
+PASS  non-member refused: relay error 403: relay_membership_required
+PASS  owner reads both messages
+
+===== Files
+PASS  member uploads a file to https://aws-test.testing123.dev/media
+PASS  owner downloads it intact
+INFO  the file's URL without auth answers HTTP 401
+
+===== Phones can reach the pairing service, and the relay offers notifications
+PASS  the relay names its pairing service, wss://aws-test.testing123.dev/pair
+PASS  WebSocket upgrade at https://aws-test.testing123.dev/pair
+PASS  the relay offers phone notifications (buzz-push-v1)
+
+===== Invites: the relay API behind Buzz 1.0's Add or invite people (Buzz 0.X: Settings, Invites)
+PASS  owner creates an invite
+PASS  the invite link is https://aws-test.testing123.dev/invite/<code>
+INFO  the invite link's page answers HTTP 200
+PASS  a member who isn't an admin can't create one (HTTP 403)
+PASS  a new identity joins with the invite, as member
+PASS  the invited member posts
+
+----- list-members
+$ ./run.sh list-members
+pubkey                                                             role     added_by                                                           created_at
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+<hex>   owner    -                                                                  2026-12-09T23:59:19Z
+<hex>   member   -                                                                  2026-12-09T23:59:58Z
+<hex>   member   invite                                                             2026-12-10T00:00:09Z
+(exit 0)
+
+passed: 0  failed: 0
+PASS  list-members shows the invited member
+
+===== Back up, lose the server's data, restore onto a fresh checkout
+
+----- backup
+$ BACKUP=~/buzz-backup/$(date +%Y-%m-%d-%H%M%S)
+$ mkdir -p "$BACKUP" && chmod 700 ~/buzz-backup "$BACKUP"
+$ docker compose stop relay
+$ docker compose exec -T postgres pg_dump -U buzz -Fc buzz > "$BACKUP/postgres.dump" < /dev/null
+$ for v in minio-data git-data; do
+$   docker run --rm -v buzz-prod_buzz-$v:/data:ro -v "$BACKUP":/backup alpine \
+$     tar czf /backup/$v.tgz -C /data .
+$ done
+$ cp .env "$BACKUP/env"
+$ docker compose start relay
+ Container buzz-prod-relay-1 Stopping 
+ Container buzz-prod-relay-1 Stopped 
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+916b0eb93fde: Pulling fs layer
+916b0eb93fde: Already exists
+468952b8c753: Download complete
+06dcde07a92d: Download complete
+Digest: sha256:<hex>
+Status: Downloaded newer image for alpine:latest
+ Container buzz-prod-minio-1 Waiting 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-redis-1 Waiting 
+ Container buzz-prod-minio-1 Healthy 
+ Container buzz-prod-minio-init-1 Starting 
+ Container buzz-prod-redis-1 Healthy 
+ Container buzz-prod-postgres-1 Healthy 
+ Container buzz-prod-minio-init-1 Started 
+ Container buzz-prod-minio-init-1 Waiting 
+ Container buzz-prod-minio-init-1 Exited 
+ Container buzz-prod-relay-1 Starting 
+ Container buzz-prod-relay-1 Started 
+(exit 0)
+PASS  backup
+
+----- backup-files
+$ ls -la "$BACKUP"
+total 624
+drwx------ 2 root root   4096 Dec 10 00:00 .
+drwx------ 3 root root   4096 Dec 10 00:00 ..
+-rw------- 1 root root   4477 Dec 10 00:00 env
+-rw-r--r-- 1 root root    121 Dec 10 00:00 git-data.tgz
+-rw-r--r-- 1 root root 113485 Dec 10 00:00 minio-data.tgz
+-rw-r--r-- 1 root root 501911 Dec 10 00:00 postgres.dump
+(exit 0)
+PASS  backup has postgres.dump
+PASS  backup has minio-data.tgz
+PASS  backup has git-data.tgz
+PASS  backup has env
+PASS  the backup folder is private
+
+----- backup-bucket
+$ tar tzf "$BACKUP/minio-data.tgz" | grep -c buzz-media
+33
+(exit 0)
+PASS  the object store's archive holds the bucket (33 entries)
+
+----- backup-dump
+$ docker compose exec -T postgres pg_restore -l < "$BACKUP/postgres.dump" | wc -l
+1136
+(exit 0)
+PASS  the dump reads back (1136 lines)
+PASS  relay back up after the backup
+
+passed: 9  failed: 0
+
+----- wipe
+$ BUZZ_COMPOSE_TLS=true ./run.sh stop
+$ docker volume rm buzz-prod_buzz-postgres-data buzz-prod_buzz-minio-data buzz-prod_buzz-git-data
+$ cd /root && rm -rf buzz
+ Container buzz-prod-pair-relay-1 Stopping 
+ Container buzz-prod-caddy-1 Stopping 
+ Container buzz-prod-caddy-1 Stopped 
+ Container buzz-prod-caddy-1 Removing 
+ Container buzz-prod-caddy-1 Removed 
+ Container buzz-prod-relay-1 Stopping 
+ Container buzz-prod-relay-1 Stopped 
+ Container buzz-prod-relay-1 Removing 
+ Container buzz-prod-relay-1 Removed 
+ Container buzz-prod-redis-1 Stopping 
+ Container buzz-prod-minio-init-1 Stopping 
+ Container buzz-prod-postgres-1 Stopping 
+ Container buzz-prod-minio-init-1 Stopped 
+ Container buzz-prod-minio-init-1 Removing 
+ Container buzz-prod-minio-init-1 Removed 
+ Container buzz-prod-minio-1 Stopping 
+ Container buzz-prod-redis-1 Stopped 
+ Container buzz-prod-redis-1 Removing 
+ Container buzz-prod-redis-1 Removed 
+ Container buzz-prod-minio-1 Stopped 
+ Container buzz-prod-minio-1 Removing 
+ Container buzz-prod-minio-1 Removed 
+ Container buzz-prod-postgres-1 Stopped 
+ Container buzz-prod-postgres-1 Removing 
+ Container buzz-prod-postgres-1 Removed 
+ Container buzz-prod-pair-relay-1 Stopped 
+ Container buzz-prod-pair-relay-1 Removing 
+ Container buzz-prod-pair-relay-1 Removed 
+ Network buzz-prod_buzz-net Removing 
+ Network buzz-prod_buzz-net Removed 
+buzz-prod_buzz-postgres-data
+buzz-prod_buzz-minio-data
+buzz-prod_buzz-git-data
+(exit 0)
+PASS  wipe
+
+passed: 1  failed: 0
+PASS  the relay is gone after the wipe
+PASS  fresh checkout
+
+----- minio-grep
+$ grep -n 'image:.*quay.io/minio' compose.yml
+(exit 1)
+PASS  a Silo bundle: no MinIO edit, Silo's two images
+
+----- pair-service
+$ printf '%s\n' \
+$   '  pair-relay:' \
+$   '    image: ${BUZZ_IMAGE:-ghcr.io/block/buzz:main}' \
+$   '    entrypoint: ["/usr/local/bin/buzz-pair-relay"]' \
+$   '    environment: {BUZZ_PAIR_RELAY_BIND_ADDR: "0.0.0.0:5000"}' \
+$   '    ports: ["127.0.0.1:5000:5000"]' \
+$   '    restart: unless-stopped' \
+$   '    networks: [buzz-net]' |
+$   sed -i.bak '/^services:$/r /dev/stdin' compose.yml && rm compose.yml.bak
+$ 
+(exit 0)
+PASS  pairing service in compose.yml
+PASS  compose.yml still parses, with pair-relay
+
+----- pair-route
+$ sed -i.bak 's|^  reverse_proxy relay:3000$|  reverse_proxy /pair* pair-relay:5000\n  reverse_proxy relay:3000|' Caddyfile && rm Caddyfile.bak
+$ 
+(exit 0)
+PASS  Caddy routes /pair
+PASS  the backup's image names its commit
+PASS  fresh checkout at the commit the backup's image names
+PASS  that commit is the expected one
+
+----- backup-complete
+$ for f in postgres.dump minio-data.tgz git-data.tgz env; do [ -s "$BACKUP/$f" ] || echo missing $f; done
+(exit 0)
+PASS  the backup has all four files
+
+----- backup-address
+$ grep '^RELAY_URL=' "$BACKUP/env"
+RELAY_URL=wss://aws-test.testing123.dev
+(exit 0)
+PASS  the backup is this community's
+
+----- db-volume
+$ docker volume ls -q --filter name=buzz-prod_buzz-postgres-data
+(exit 0)
+PASS  no database volume before the restore
+
+----- restore
+$ cp "$BACKUP/env" .env
+$ docker compose create
+$ for v in minio-data git-data; do
+$   docker run --rm -v buzz-prod_buzz-$v:/data -v "$BACKUP":/backup alpine \
+$     tar xzf /backup/$v.tgz -C /data
+$ done
+$ docker compose up -d --wait postgres
+$ [ "$(docker compose exec -T postgres psql -U buzz -d buzz -tAc "select count(*) from pg_tables where schemaname = 'public'" < /dev/null)" = 0 ] &&
+$   docker compose exec -T postgres pg_restore -U buzz -d buzz --exit-on-error --single-transaction < "$BACKUP/postgres.dump" &&
+$   echo restored && BUZZ_COMPOSE_TLS=true ./run.sh start
+$ 
+ Network buzz-prod_buzz-net Creating 
+ Volume buzz-prod_buzz-git-data Creating 
+ Volume buzz-prod_buzz-minio-data Creating 
+ Volume buzz-prod_buzz-postgres-data Creating 
+ Volume buzz-prod_buzz-minio-data Created 
+ Volume buzz-prod_buzz-postgres-data Created 
+ Volume buzz-prod_buzz-git-data Created 
+ Network buzz-prod_buzz-net Created 
+ Container buzz-prod-redis-1 Creating 
+ Container buzz-prod-pair-relay-1 Creating 
+ Container buzz-prod-minio-1 Creating 
+ Container buzz-prod-postgres-1 Creating 
+ Container buzz-prod-minio-1 Created 
+ Container buzz-prod-minio-init-1 Creating 
+ Container buzz-prod-postgres-1 Created 
+ Container buzz-prod-pair-relay-1 Created 
+ Container buzz-prod-redis-1 Created 
+ Container buzz-prod-minio-init-1 Created 
+ Container buzz-prod-relay-1 Creating 
+ Container buzz-prod-relay-1 Created 
+ Container buzz-prod-postgres-1 Starting 
+ Container buzz-prod-postgres-1 Started 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-postgres-1 Healthy 
+restored
+ Container buzz-prod-postgres-1 Running 
+ Container buzz-prod-relay-1 Recreate 
+ Container buzz-prod-relay-1 Recreated 
+ Container buzz-prod-caddy-1 Creating 
+ Container buzz-prod-caddy-1 Created 
+ Container buzz-prod-redis-1 Starting 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-minio-1 Starting 
+ Container buzz-prod-pair-relay-1 Starting 
+ Container buzz-prod-postgres-1 Healthy 
+ Container buzz-prod-redis-1 Started 
+ Container buzz-prod-redis-1 Waiting 
+ Container buzz-prod-minio-1 Started 
+ Container buzz-prod-minio-1 Waiting 
+ Container buzz-prod-pair-relay-1 Started 
+ Container buzz-prod-redis-1 Healthy 
+ Container buzz-prod-minio-1 Healthy 
+ Container buzz-prod-minio-init-1 Starting 
+ Container buzz-prod-minio-init-1 Started 
+ Container buzz-prod-minio-init-1 Waiting 
+ Container buzz-prod-minio-init-1 Exited 
+ Container buzz-prod-relay-1 Starting 
+ Container buzz-prod-relay-1 Started 
+ Container buzz-prod-relay-1 Waiting 
+ Container buzz-prod-relay-1 Healthy 
+ Container buzz-prod-caddy-1 Starting 
+ Container buzz-prod-caddy-1 Started 
+ Container buzz-prod-pair-relay-1 Waiting 
+ Container buzz-prod-relay-1 Waiting 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-redis-1 Waiting 
+ Container buzz-prod-minio-1 Waiting 
+ Container buzz-prod-caddy-1 Waiting 
+ Container buzz-prod-minio-init-1 Waiting 
+ Container buzz-prod-minio-init-1 Exited 
+ Container buzz-prod-redis-1 Healthy 
+ Container buzz-prod-postgres-1 Healthy 
+ Container buzz-prod-minio-1 Healthy 
+ Container buzz-prod-caddy-1 Healthy 
+ Container buzz-prod-relay-1 Healthy 
+ Container buzz-prod-pair-relay-1 Healthy 
+(exit 0)
+PASS  restore
+PASS  the restore printed restored
+PASS  no volume warnings
+PASS  relay answers after the restore
+PASS  pairing answers after the restore
+
+passed: 16  failed: 0
+PASS  messages survived the restore
+PASS  the file survived the restore
+
+----- list-members
+$ ./run.sh list-members
+pubkey                                                             role     added_by                                                           created_at
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+<hex>   owner    -                                                                  2026-12-09T23:59:19Z
+<hex>   member   -                                                                  2026-12-09T23:59:58Z
+<hex>   member   invite                                                             2026-12-10T00:00:09Z
+(exit 0)
+
+passed: 0  failed: 0
+PASS  membership survived the restore
+PASS  same relay identity after the restore
+PASS  same community after the restore
+PASS  member posts after the restore
+
+===== Upgrade to sha-4f6fa25
+
+----- backup
+$ BACKUP=~/buzz-backup/$(date +%Y-%m-%d-%H%M%S)
+$ mkdir -p "$BACKUP" && chmod 700 ~/buzz-backup "$BACKUP"
+$ docker compose stop relay
+$ docker compose exec -T postgres pg_dump -U buzz -Fc buzz > "$BACKUP/postgres.dump" < /dev/null
+$ for v in minio-data git-data; do
+$   docker run --rm -v buzz-prod_buzz-$v:/data:ro -v "$BACKUP":/backup alpine \
+$     tar czf /backup/$v.tgz -C /data .
+$ done
+$ cp .env "$BACKUP/env"
+$ docker compose start relay
+ Container buzz-prod-relay-1 Stopping 
+ Container buzz-prod-relay-1 Stopped 
+ Container buzz-prod-minio-1 Waiting 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-redis-1 Waiting 
+ Container buzz-prod-minio-1 Healthy 
+ Container buzz-prod-minio-init-1 Starting 
+ Container buzz-prod-redis-1 Healthy 
+ Container buzz-prod-postgres-1 Healthy 
+ Container buzz-prod-minio-init-1 Started 
+ Container buzz-prod-minio-init-1 Waiting 
+ Container buzz-prod-minio-init-1 Exited 
+ Container buzz-prod-relay-1 Starting 
+ Container buzz-prod-relay-1 Started 
+(exit 0)
+PASS  backup
+
+----- backup-files
+$ ls -la "$BACKUP"
+total 628
+drwx------ 2 root root   4096 Dec 10 00:02 .
+drwx------ 4 root root   4096 Dec 10 00:02 ..
+-rw------- 1 root root   4477 Dec 10 00:02 env
+-rw-r--r-- 1 root root    121 Dec 10 00:02 git-data.tgz
+-rw-r--r-- 1 root root 114767 Dec 10 00:02 minio-data.tgz
+-rw-r--r-- 1 root root 502175 Dec 10 00:02 postgres.dump
+(exit 0)
+PASS  backup has postgres.dump
+PASS  backup has minio-data.tgz
+PASS  backup has git-data.tgz
+PASS  backup has env
+PASS  the backup folder is private
+
+----- backup-bucket
+$ tar tzf "$BACKUP/minio-data.tgz" | grep -c buzz-media
+45
+(exit 0)
+PASS  the object store's archive holds the bucket (45 entries)
+
+----- backup-dump
+$ docker compose exec -T postgres pg_restore -l < "$BACKUP/postgres.dump" | wc -l
+1136
+(exit 0)
+PASS  the dump reads back (1136 lines)
+PASS  relay back up after the backup
+
+passed: 9  failed: 0
+
+----- list-buzz-files-before
+$ docker compose run --rm --no-deps -T --entrypoint sh minio-init -c 'mc alias set local http://minio:9000 "$BUZZ_S3_ACCESS_KEY" "$BUZZ_S3_SECRET_KEY" >/dev/null && mc ls --recursive "local/$BUZZ_S3_BUCKET"' < /dev/null | awk '{print $NF}' | grep -v '^probe/' | sort > /root/buzz-files-before.txt
+time="2026-12-10T00:02:59Z" level=warning msg="Found orphan containers (buzz-prod-caddy-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container buzz-prod-minio-init-run-236aa4be9daf Creating 
+ Container buzz-prod-minio-init-run-236aa4be9daf Created 
+(exit 0)
+
+----- count-before
+$ wc -l < ~/buzz-files-before.txt
+13
+(exit 0)
+PASS  the store lists 13 objects before the upgrade
+
+----- newer
+$ OLD=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$(grep '^BUZZ_IMAGE=' .env | cut -d= -f2)")
+$ git fetch -q origin &&
+$ git merge-base --is-ancestor "$OLD" "$COMMIT" && echo newer
+newer
+(exit 0)
+PASS  the new image descends from the installed one
+
+----- channel-names
+$ docker compose exec -T postgres psql -U buzz -d buzz -tAc "select lower(name), count(*) from channels c where visibility = 'open' and channel_type in ('stream', 'forum') and deleted_at is null and not coalesce((to_jsonb(c) ->> 'unlisted')::boolean, false) group by community_id, lower(name) having count(*) > 1" < /dev/null
+$ 
+(exit 0)
+PASS  no two open channels share a name
+
+----- move-bundle
+$ git checkout compose.yml Caddyfile &&
+$ git checkout -q $COMMIT
+Updated 2 paths from the index
+(exit 0)
+PASS  bundle moved
+
+----- minio-grep
+$ grep -n 'image:.*quay.io/minio' compose.yml
+(exit 1)
+PASS  a Silo bundle: no MinIO edit, Silo's two images
+
+----- pair-service
+$ printf '%s\n' \
+$   '  pair-relay:' \
+$   '    image: ${BUZZ_IMAGE:-ghcr.io/block/buzz:main}' \
+$   '    entrypoint: ["/usr/local/bin/buzz-pair-relay"]' \
+$   '    environment: {BUZZ_PAIR_RELAY_BIND_ADDR: "0.0.0.0:5000"}' \
+$   '    ports: ["127.0.0.1:5000:5000"]' \
+$   '    restart: unless-stopped' \
+$   '    networks: [buzz-net]' |
+$   sed -i.bak '/^services:$/r /dev/stdin' compose.yml && rm compose.yml.bak
+$ 
+(exit 0)
+PASS  pairing service in compose.yml
+PASS  compose.yml still parses, with pair-relay
+
+----- pair-route
+$ sed -i.bak 's|^  reverse_proxy relay:3000$|  reverse_proxy /pair* pair-relay:5000\n  reverse_proxy relay:3000|' Caddyfile && rm Caddyfile.bak
+$ 
+(exit 0)
+PASS  Caddy routes /pair
+
+----- bundle-commit
+$ git rev-parse HEAD
+4f6fa25547cfa6006119f78e600dd1139c69b247
+(exit 0)
+PASS  bundle at the new image's commit
+
+----- new-settings
+$ comm -13 <(grep -oE '^[A-Z][A-Z0-9_]*=' .env | sort) <(grep -oE '^[A-Z][A-Z0-9_]*=' .env.example | sort)
+(exit 0)
+PASS  settings the new bundle added
+
+----- set-image
+$ sed -i.bak "s|^BUZZ_IMAGE=.*|BUZZ_IMAGE=ghcr.io/block/buzz:$TAG|" .env && rm .env.bak
+(exit 0)
+PASS  BUZZ_IMAGE
+
+----- upgrade
+$ BUZZ_COMPOSE_TLS=true ./run.sh upgrade
+ Image ghcr.io/block/buzz:sha-4f6fa25 Pulling 
+ Image caddy:2-alpine Pulling 
+ Image postgres:17-alpine Pulling 
+ Image pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex> Pulling 
+ Image redis:7-alpine Pulling 
+ Image pgsty/mc:RELEASE.2026-09-16T00-00-00Z@sha256:<hex> Pulling 
+ Image caddy:2-alpine Pulled 
+ Image pgsty/mc:RELEASE.2026-09-16T00-00-00Z@sha256:<hex> Pulled 
+ 708c5539a7fb Pulling fs layer 0B
+ b1dd3d113aab Pulling fs layer 0B
+ ce9410b8c0d7 Pulling fs layer 0B
+ 8579b374da0b Pulling fs layer 0B
+ 4f5e815693a9 Pulling fs layer 0B
+ 39b1bb939aaa Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 202bc5b85155 Pulling fs layer 0B
+ 31d05f6d04a7 Pulling fs layer 0B
+ c8bcae056431 Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ Image redis:7-alpine Pulled 
+ 44136fa355b3 Already exists 0B
+ 708c5539a7fb Downloading 3.146MB
+ b1dd3d113aab Downloading 3.146MB
+ 708c5539a7fb Download complete 0B
+ b1dd3d113aab Downloading 8.389MB
+ Image pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex> Pulled 
+ Image postgres:17-alpine Pulled 
+ b1dd3d113aab Downloading 13.63MB
+ 8579b374da0b Downloading 1.049MB
+ 8579b374da0b Download complete 0B
+ b1dd3d113aab Downloading 18.87MB
+ 4f5e815693a9 Download complete 0B
+ ce9410b8c0d7 Downloading 3.146MB
+ b1dd3d113aab Downloading 22.02MB
+ ce9410b8c0d7 Downloading 8.389MB
+ b1dd3d113aab Downloading 28.25MB
+ 39b1bb939aaa Download complete 0B
+ b1dd3d113aab Download complete 0B
+ ce9410b8c0d7 Downloading 10.49MB
+ b1dd3d113aab Extracting 1B
+ 202bc5b85155 Downloading 3.146MB
+ c8bcae056431 Download complete 0B
+ ce9410b8c0d7 Downloading 13.63MB
+ b1dd3d113aab Extracting 1B
+ 31d05f6d04a7 Downloading 1.049MB
+ ce9410b8c0d7 Downloading 16.78MB
+ 202bc5b85155 Downloading 6.291MB
+ b1dd3d113aab Extracting 1B
+ 31d05f6d04a7 Downloading 3.146MB
+ ce9410b8c0d7 Downloading 18.87MB
+ 202bc5b85155 Downloading 9.437MB
+ b1dd3d113aab Extracting 1B
+ 31d05f6d04a7 Downloading 6.291MB
+ ce9410b8c0d7 Downloading 22.02MB
+ 202bc5b85155 Downloading 10.49MB
+ b1dd3d113aab Extracting 1B
+ 31d05f6d04a7 Downloading 7.34MB
+ ce9410b8c0d7 Downloading 24.12MB
+ 202bc5b85155 Downloading 11.53MB
+ b1dd3d113aab Extracting 1B
+ 31d05f6d04a7 Downloading 9.437MB
+ ce9410b8c0d7 Downloading 26.21MB
+ 202bc5b85155 Downloading 13.63MB
+ b1dd3d113aab Extracting 1B
+ 31d05f6d04a7 Download complete 0B
+ ce9410b8c0d7 Downloading 29.36MB
+ 202bc5b85155 Downloading 16.78MB
+ b1dd3d113aab Extracting 1B
+ 202bc5b85155 Downloading 20.97MB
+ ce9410b8c0d7 Downloading 32.51MB
+ b1dd3d113aab Extracting 1B
+ 3bdd5e204ff7 Download complete 0B
+ 202bc5b85155 Downloading 23.07MB
+ ce9410b8c0d7 Download complete 0B
+ b1dd3d113aab Extracting 1B
+ 202bc5b85155 Downloading 25.17MB
+ b1dd3d113aab Extracting 2B
+ 202bc5b85155 Downloading 30.41MB
+ b1dd3d113aab Extracting 2B
+ 202bc5b85155 Download complete 0B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 2B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 3B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Extracting 4B
+ b1dd3d113aab Pull complete 0B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 1B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 2B
+ ce9410b8c0d7 Extracting 3B
+ ce9410b8c0d7 Extracting 3B
+ ce9410b8c0d7 Extracting 3B
+ ce9410b8c0d7 Extracting 3B
+ ce9410b8c0d7 Extracting 3B
+ ce9410b8c0d7 Extracting 3B
+ ce9410b8c0d7 Extracting 3B
+ 8579b374da0b Extracting 1B
+ ce9410b8c0d7 Pull complete 0B
+ 8579b374da0b Pull complete 0B
+ 4f5e815693a9 Pull complete 0B
+ 39b1bb939aaa Pull complete 0B
+ 4f4fb700ef54 Pull complete 0B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 1B
+ 202bc5b85155 Extracting 2B
+ 202bc5b85155 Extracting 2B
+ 202bc5b85155 Extracting 2B
+ 202bc5b85155 Extracting 2B
+ 202bc5b85155 Extracting 2B
+ 202bc5b85155 Extracting 2B
+ 202bc5b85155 Pull complete 0B
+ 31d05f6d04a7 Extracting 1B
+ 31d05f6d04a7 Extracting 1B
+ 31d05f6d04a7 Extracting 1B
+ 31d05f6d04a7 Extracting 1B
+ c8bcae056431 Extracting 1B
+ 31d05f6d04a7 Pull complete 0B
+ 708c5539a7fb Extracting 1B
+ c8bcae056431 Pull complete 0B
+ 708c5539a7fb Extracting 1B
+ 708c5539a7fb Pull complete 0B
+ Image ghcr.io/block/buzz:sha-4f6fa25 Pulled 
+ Container buzz-prod-postgres-1 Running 
+ Container buzz-prod-redis-1 Running 
+ Container buzz-prod-minio-1 Running 
+ Container buzz-prod-caddy-1 Running 
+ Container buzz-prod-pair-relay-1 Recreate 
+ Container buzz-prod-relay-1 Recreate 
+ Container buzz-prod-relay-1 Recreated 
+ Container buzz-prod-pair-relay-1 Recreated 
+ Container buzz-prod-minio-1 Waiting 
+ Container buzz-prod-pair-relay-1 Starting 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-redis-1 Waiting 
+ Container buzz-prod-minio-1 Healthy 
+ Container buzz-prod-minio-init-1 Starting 
+ Container buzz-prod-postgres-1 Healthy 
+ Container buzz-prod-redis-1 Healthy 
+ Container buzz-prod-pair-relay-1 Started 
+ Container buzz-prod-minio-init-1 Started 
+ Container buzz-prod-minio-init-1 Waiting 
+ Container buzz-prod-minio-init-1 Exited 
+ Container buzz-prod-relay-1 Starting 
+ Container buzz-prod-relay-1 Started 
+ Container buzz-prod-relay-1 Waiting 
+ Container buzz-prod-relay-1 Healthy 
+ Container buzz-prod-redis-1 Waiting 
+ Container buzz-prod-minio-1 Waiting 
+ Container buzz-prod-minio-init-1 Waiting 
+ Container buzz-prod-caddy-1 Waiting 
+ Container buzz-prod-pair-relay-1 Waiting 
+ Container buzz-prod-relay-1 Waiting 
+ Container buzz-prod-postgres-1 Waiting 
+ Container buzz-prod-minio-init-1 Exited 
+ Container buzz-prod-minio-1 Healthy 
+ Container buzz-prod-postgres-1 Healthy 
+ Container buzz-prod-redis-1 Healthy 
+ Container buzz-prod-caddy-1 Healthy 
+ Container buzz-prod-pair-relay-1 Healthy 
+ Container buzz-prod-relay-1 Healthy 
+Back up these before upgrades and on a regular schedule:
+
+- deploy/compose/.env, especially BUZZ_RELAY_PRIVATE_KEY, DB/Redis/S3 secrets, and BUZZ_GIT_HOOK_HMAC_SECRET
+- The owner private key if bootstrap generated one for RELAY_OWNER_PUBKEY
+- Postgres data (prefer pg_dump or a quiesced volume snapshot)
+- MinIO/S3 bucket contents for media and git objects
+- buzz-git-data volume (BUZZ_GIT_REPO_PATH=/data/git)
+- Caddy data/config volumes if using compose.caddy.yml
+
+Keep Postgres + object/git state snapshots from the same maintenance window.
+(exit 0)
+PASS  run.sh upgrade
+PASS  relay answers after the upgrade
+PASS  pairing answers after the upgrade
+PASS  relay runs the new image
+
+----- digest-sha-4f6fa25
+$ docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' ghcr.io/block/buzz:sha-4f6fa25
+ghcr.io/block/buzz@sha256:<hex>
+
+(exit 0)
+PASS  the image has the expected digest
+
+----- commit-sha-4f6fa25
+$ docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' ghcr.io/block/buzz:$TAG
+$ 
+4f6fa25547cfa6006119f78e600dd1139c69b247
+(exit 0)
+PASS  the image was built from the commit the bundle is at
+INFO  object store image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex> before, pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex> after
+PASS  the object store runs Silo after the upgrade
+PASS  the object store is healthy after the upgrade
+
+----- list-buzz-files-after
+$ docker compose run --rm --no-deps -T --entrypoint sh minio-init -c 'mc alias set local http://minio:9000 "$BUZZ_S3_ACCESS_KEY" "$BUZZ_S3_SECRET_KEY" >/dev/null && mc ls --recursive "local/$BUZZ_S3_BUCKET"' < /dev/null | awk '{print $NF}' | grep -v '^probe/' | sort > /root/buzz-files-after.txt
+time="2026-12-10T00:03:49Z" level=warning msg="Found orphan containers (buzz-prod-caddy-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container buzz-prod-minio-init-run-7e7230244a6a Creating 
+ Container buzz-prod-minio-init-run-7e7230244a6a Created 
+(exit 0)
+
+----- files-missing
+$ comm -23 ~/buzz-files-before.txt ~/buzz-files-after.txt | wc -l
+0
+(exit 0)
+PASS  no object from before the upgrade is missing after it
+
+----- file-intact
+$ key=$(grep -E '^[0-9a-f]{64}\.[a-z0-9]+$' ~/buzz-files-before.txt | head -1)
+$ [ "$(docker compose run --rm --no-deps -T --entrypoint sh -e KEY="$key" minio-init -c 'mc alias set local http://minio:9000 "$BUZZ_S3_ACCESS_KEY" "$BUZZ_S3_SECRET_KEY" >/dev/null && mc cat "local/$BUZZ_S3_BUCKET/$KEY"' < /dev/null | sha256sum | cut -c1-64)" = "${key%%.*}" ] && echo intact
+$ 
+time="2026-12-10T00:03:51Z" level=warning msg="Found orphan containers (buzz-prod-caddy-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container buzz-prod-minio-init-run-25871bd83505 Creating 
+ Container buzz-prod-minio-init-run-25871bd83505 Created 
+intact
+(exit 0)
+PASS  a file from before the upgrade reads back intact from the store
+
+----- partition-audit
+$ docker compose exec -T relay /usr/local/bin/buzz-admin partition-audit < /dev/null | grep -m1 '"outcome"'
+  "outcome": "ok",
+(exit 0)
+PASS  the partition audit says ok, not unsafe
+
+----- members-after
+$ ./run.sh list-members < /dev/null
+pubkey                                                             role     added_by                                                           created_at
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+<hex>   owner    -                                                                  2026-12-09T23:59:19Z
+<hex>   member   -                                                                  2026-12-09T23:59:58Z
+<hex>   member   invite                                                             2026-12-10T00:00:09Z
+(exit 0)
+
+----- status-after
+$ BUZZ_COMPOSE_TLS=true ./run.sh status
+NAME                     IMAGE                                                                                                             COMMAND                  SERVICE      CREATED              STATUS                        PORTS
+buzz-prod-caddy-1        caddy:2-alpine                                                                                                    "caddy run --config …"   caddy        About a minute ago   Up About a minute             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+buzz-prod-minio-1        pgsty/silo:RELEASE.2026-09-16T00-00-00Z@sha256:<hex>   "/usr/bin/docker-ent…"   minio        2 minutes ago        Up About a minute (healthy)   9000/tcp
+buzz-prod-pair-relay-1   ghcr.io/block/buzz:sha-4f6fa25                                                                                    "/usr/local/bin/buzz…"   pair-relay   37 seconds ago       Up 24 seconds                 3000/tcp, 8080/tcp, 9102/tcp, 127.0.0.1:5000->5000/tcp
+buzz-prod-postgres-1     postgres:17-alpine                                                                                                "docker-entrypoint.s…"   postgres     2 minutes ago        Up About a minute (healthy)   5432/tcp
+buzz-prod-redis-1        redis:7-alpine                                                                                                    "docker-entrypoint.s…"   redis        2 minutes ago        Up About a minute (healthy)   6379/tcp
+buzz-prod-relay-1        ghcr.io/block/buzz:sha-4f6fa25                                                                                    "/usr/local/bin/buzz…"   relay        37 seconds ago       Up 23 seconds (healthy)       3000/tcp, 8080/tcp, 9102/tcp
+(exit 0)
+
+passed: 22  failed: 0
+INFO  relay version 0.3.0 before, 0.3.0 after
+PASS  messages survived the upgrade
+PASS  the file survived the upgrade
+PASS  same relay identity after the upgrade
+PASS  same community after the upgrade
+PASS  member posts after the upgrade
+PASS  owner reads it
+PASS  member uploads a new file after the upgrade
+PASS  owner downloads the new file intact
+
+===== Buzz 1.0: New chat, with an agent admitted through its owner
+PASS  NIP-11 lists NIPs 29 and 43 (channels, membership)
+PASS  the relay advertises channel labels (nip-cl), which New chat needs
+PASS  owner starts a chat that names an agent (kind 9007, label buzz.solo)
+PASS  the relay keeps the chat's label (t tags: stream buzz.solo)
+PASS  the agent posts in the chat, admitted through its owner
+PASS  owner reads the agent's message
+PASS  the agent's key without the attestation is refused
+PASS  an agent whose owner isn't a member is refused
+
+----- list-members
+$ ./run.sh list-members
+pubkey                                                             role     added_by                                                           created_at
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+<hex>   owner    -                                                                  2026-12-09T23:59:19Z
+<hex>   member   -                                                                  2026-12-09T23:59:58Z
+<hex>   member   invite                                                             2026-12-10T00:00:09Z
+(exit 0)
+
+passed: 0  failed: 0
+PASS  the agent isn't a relay member: no add-member per agent
+
+===== A person to try Buzz 1.0 and a phone
+
+----- add-member
+$ ./run.sh add-member npub1<masked> --role member
+added <hex> as member
+(exit 0)
+PASS  add-member
+
+passed: 1  failed: 0
+INFO  join from Buzz 1.0 with https://aws-test.testing123.dev, then pair a phone in Settings, Pair mobile
+
+===== RESULT
+relay: wss://aws-test.testing123.dev
+passed: 135  failed: 0

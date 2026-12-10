@@ -17,7 +17,7 @@ import { join, posix } from "node:path";
 import { Marked } from "marked";
 import { SUMMARIES } from "../src/data/summaries.ts";
 
-export type Track = "vps" | "vps-private" | "cvm" | "cvm-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
+export type Track = "vps" | "vps-private" | "cvm" | "cvm-private" | "cvm-aws" | "cvm-aws-private" | "own-public" | "own-private" | "practice" | "k8s" | "k8s-private";
 export interface SkillStep {
   id: string;
   title: string;
@@ -81,8 +81,9 @@ export interface SkillData {
   pin: { tag: string; digest: string; commit: string; chart: string };
 }
 
-const SERVER: Track[] = ["vps", "own-public"];
-const PRIVATE: Track[] = ["vps-private", "own-private"];
+// a confidential VM on AWS is compose.md on a server, after confidential-vm-aws.md's steps A1 to A5
+const SERVER: Track[] = ["vps", "own-public", "cvm-aws"];
+const PRIVATE: Track[] = ["vps-private", "own-private", "cvm-aws-private"];
 const LOCAL: Track[] = ["practice"];
 const COMPOSE: Track[] = [...SERVER, ...PRIVATE, ...LOCAL];
 const K8S: Track[] = ["k8s", "k8s-private"];
@@ -95,6 +96,11 @@ const fail = (msg: string): never => {
 
 /** Which tracks a step belongs to, per file: from its modes, or from whether it's a P step. */
 const FILES: Record<string, (modes: string[], p: boolean, where: string) => Track[]> = {
+  // first, so its steps A1 to A5 come before compose.md's; LATER moves A6 and the shutdown note
+  "confidential-vm-aws.md": (modes, _p, where) =>
+    modes.length
+      ? modes.flatMap((m) => ({ public: ["cvm-aws"], private: ["cvm-aws-private"] } as Record<string, Track[]>)[m] ?? fail(`${where}: unknown mode \`${m}\``))
+      : ["cvm-aws", "cvm-aws-private"],
   "compose.md": (modes, p, where) =>
     modes.length
       ? modes.flatMap((m) => ({ server: SERVER, private: PRIVATE, local: LOCAL })[m] ?? fail(`${where}: unknown mode \`${m}\``))
@@ -118,6 +124,15 @@ const FILES: Record<string, (modes: string[], p: boolean, where: string) => Trac
  * local test, so the step shows on the server and private setups.
  */
 const SHOWN_ON: Record<string, Track[]> = { "compose-9": [...SERVER, ...PRIVATE] };
+
+/**
+ * Steps that belong after another one, though their file comes earlier: confidential-vm-aws.md's unlock after
+ * every restart ends the AWS guide, after Join, and its shutdown note follows compose.md's.
+ */
+const LATER: Record<string, string> = {
+  "confidential-vm-aws-A6": "skill-4",
+  "confidential-vm-aws-shutting-it-down-on-aws": "compose-shutting-a-server-down",
+};
 
 /**
  * The skill's folder on a reader's computer: its first step on the page downloads it here, and the
@@ -288,7 +303,7 @@ interface Block {
   body: string[];
 }
 
-const LIST_STEP = /^(\d+P?)\. \*\*(.+?)\*\*(.*)$/;
+const LIST_STEP = /^(A?\d+P?)\. \*\*(.+?)\*\*(.*)$/;
 const PARA_STEP = /^\*\*(P?\d+)\. (.+?)\*\*(.*)$/;
 const NOTE = /^\*\*([^*]+?)\*\*(.*)$/;
 
@@ -573,7 +588,14 @@ function agents(dir: string): SkillAgents {
 
 export function parseSkill(dir: string): SkillData {
   securityClaims(dir);
-  const steps = [...Object.keys(FILES).flatMap((f) => fileSteps(dir, f)), ...skillSections(dir)];
+  const all = [...Object.keys(FILES).flatMap((f) => fileSteps(dir, f)), ...skillSections(dir)];
+  const steps = all.filter((s) => !LATER[s.id]);
+  for (const [id, after] of Object.entries(LATER)) {
+    const step = all.find((s) => s.id === id) ?? fail(`LATER in build/skill.ts names ${id}, which the skill no longer has`);
+    const at = steps.findIndex((s) => s.id === after);
+    if (at < 0) fail(`LATER in build/skill.ts puts ${id} after ${after}, which the skill no longer has`);
+    steps.splice(at + 1, 0, step);
+  }
   const ids = new Set<string>();
   for (const s of steps) {
     if (ids.has(s.id)) fail(`two steps with the id ${s.id}`);

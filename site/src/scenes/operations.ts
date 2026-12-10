@@ -60,7 +60,7 @@ const PRIVATE_MOVE =
   "This guide doesn't cover restoring a private-network relay onto a new machine. The community's address is the old machine's Tailscale name. Restore onto the same machine.";
 
 /** The setups in the menu's order: the server ones, then the local test. */
-const ORDER: Track[] = ["vps", "vps-private", "cvm", "cvm-private", "own-public", "own-private", "k8s", "k8s-private", "practice"];
+const ORDER: Track[] = ["vps", "vps-private", "cvm-aws", "cvm-aws-private", "cvm", "cvm-private", "own-public", "own-private", "k8s", "k8s-private", "practice"];
 const CHEV = svg(`<path d="m6 9 6 6 6-6"/>`);
 
 /** Which setup an answer's commands are for, as a menu. Picking one changes the guide's setup too. */

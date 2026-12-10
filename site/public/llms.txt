@@ -1,6 +1,6 @@
 # Run your own Buzz
 
-> A guide and an agent skill for self-hosting Buzz, Block's open-source workspace for people and their agents: on a VPS, a confidential VM on Phala Cloud, your own hardware, a private Tailscale network or Kubernetes, or as a local test.
+> A guide and an agent skill for self-hosting Buzz, Block's open-source workspace for people and their agents: on a VPS, a confidential VM on AWS or Phala Cloud, your own hardware, a private Tailscale network or Kubernetes, or as a local test.
 
 The skill is the source of truth for every command and check, and the guide's step-by-step view renders it. To set up Buzz, follow the skill, not this site's text. Its steps ask the user before anything that costs money or can't be undone. The skill is instructions, not a security sandbox; keep secrets out of agent conversations and grant access only to the intended environment. People can also choose the manual route, which renders the same runbook.
 
@@ -21,6 +21,7 @@ A prompt to start from:
 - [SKILL.md](https://self-host.buzz/skills/self-host-buzz/SKILL.md): the rules, the setups, the inputs, the checks and joining
 - [compose.md](https://self-host.buzz/skills/self-host-buzz/references/compose.md): a VPS or your own hardware, public or on a private network, and the local test
 - [kubernetes.md](https://self-host.buzz/skills/self-host-buzz/references/kubernetes.md): Block's Helm chart, public or on a private network
+- [confidential-vm-aws.md](https://self-host.buzz/skills/self-host-buzz/references/confidential-vm-aws.md): a confidential VM on AWS with an encrypted data disk you unlock, then compose.md, public or on a private network
 - [confidential-vm.md](https://self-host.buzz/skills/self-host-buzz/references/confidential-vm.md): Block's bundle in a confidential VM on Phala Cloud, public or on a private network
 - [operations.md](https://self-host.buzz/skills/self-host-buzz/references/operations.md): members, backups, restores and upgrades
 - [troubleshooting.md](https://self-host.buzz/skills/self-host-buzz/references/troubleshooting.md): what a failed check means, and the fix

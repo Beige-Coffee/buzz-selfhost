@@ -15,7 +15,7 @@
  * Tailscale's Personal plan is free for non-commercial use, up to 6 users, and Standard is $8 a user a
  * month; a tailnet on a company's own domain counts as business use (tailscale.com/pricing, kb/1251).
  */
-import type { OwnMode, Path, Reach, Track } from "../lib/values";
+import type { Cloud, OwnMode, Path, Reach, Track } from "../lib/values";
 
 const issue = (n: number) => `<a href="https://github.com/block/buzz/issues/${n}">#${n}</a>`;
 
@@ -66,7 +66,7 @@ export const QUESTIONS: Question[] = [
       {
         id: "sealed",
         label: "A server the host can't read",
-        hint: "A confidential VM on Phala Cloud. Its chip encrypts its memory, and its disk unlocks only for a server that proves what it runs. There's no SSH or backups yet.",
+        hint: "A confidential VM on AWS or Phala Cloud. Its chip encrypts its memory, and its disk unlocks only with a key the host never sees. On AWS you unlock it after every restart. On Phala Cloud there's no SSH or backups yet.",
         when: "Pick this if you rent, and the company you rent from must not read your data.",
       },
       {
@@ -119,7 +119,7 @@ export const QUESTIONS: Question[] = [
 export interface Setup {
   name: string;
   /** the values that open this setup's guide, as the cards' own picks set them */
-  set: { path: Path; ownMode?: OwnMode; reach?: Reach };
+  set: { path: Path; ownMode?: OwnMode; reach?: Reach; cloud?: Cloud };
   why: string;
   /** before starting */
   need: string;
@@ -130,9 +130,14 @@ export interface Setup {
 }
 
 const TAILSCALE = "Tailscale is free for non-commercial use, up to 6 people. A company pays from $8 a person.";
-// confidential-vm.md's limits, as the card's tip and agent.ts's CVM_LIMITS say them
+// confidential-vm.md's limits, as cloud.ts's tip and agent.ts's CVM_LIMITS say them
 const CVM_GIVES =
-  "There's no SSH, and logs stay off, because turning them on publishes them. There are no backups: deleting the server deletes the community, and an upgrade can't be undone. You trust Intel's chip and Phala's key service, and it isn't built to stop someone with physical access.";
+  "There's no SSH, and logs stay off, because turning them on publishes them. There are no backups: deleting the server deletes the community, and an upgrade can't be undone. You trust Intel's chip and Phala's key service, and it isn't built to stop someone with physical access. Attackers got into Phala's systems twice in 2026, and in November stole an old master key of its key service, which Phala replaced.";
+// confidential-vm-aws.md's limits
+const AWS_GIVES =
+  "The disk key stays on your computer, so after every restart the community stays down until you unlock it. The chip's proof covers the firmware AWS starts the server with, not its disk: AWS could change the disk to catch your key at the next unlock. You trust AMD's chip and AWS, and it isn't built to stop someone with physical access.";
+const AWS_WHY = "Your server's chip encrypts its memory, and Buzz's data sits on a disk that opens only with a key from your computer, so the company you rent from can't read your messages.";
+const AWS_COST = "About $76 for AWS's 2-processor, 8 GB server with SEV-SNP, two disks and a fixed address, billed by the second";
 const DROPLET = "About $24 for 4 GB on DigitalOcean, with 20% more for weekly backups";
 const VOLUMES = "About $3.40 for the four storage volumes on DigitalOcean.";
 const CHART = "It's the chart's evaluation profile, and you restore backups with your own tools.";
@@ -162,17 +167,33 @@ export const SETUPS: Record<Track, Setup> = {
     give: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good ${issue(4952)}.`,
     cost: `${DROPLET}. ${TAILSCALE}`,
   },
+  "cvm-aws": {
+    name: "A confidential VM on AWS",
+    set: { path: "cvm", reach: "public", cloud: "aws" },
+    why: AWS_WHY,
+    need: "An AWS account on a paid plan, the AWS CLI on your computer, a domain whose DNS you can edit, and a password manager for the disk key.",
+    give: AWS_GIVES,
+    cost: `${AWS_COST}, plus a domain.`,
+  },
+  "cvm-aws-private": {
+    name: "A confidential VM on AWS, on a private network",
+    set: { path: "cvm", reach: "private", cloud: "aws" },
+    why: `${AWS_WHY} Only devices on your Tailscale network reach it.`,
+    need: "An AWS account on a paid plan, the AWS CLI on your computer, a Tailscale auth key, Tailscale on every device, and a password manager for the disk key.",
+    give: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good ${issue(4952)}. ${AWS_GIVES}`,
+    cost: `${AWS_COST}. ${TAILSCALE}`,
+  },
   cvm: {
-    name: "A confidential VM",
-    set: { path: "cvm", reach: "public" },
+    name: "A confidential VM on Phala Cloud",
+    set: { path: "cvm", reach: "public", cloud: "phala" },
     why: "Your server's chip encrypts its memory, and its disk unlocks only for a server that proves what it runs, so the company you rent from can't read your messages.",
     need: "A Phala Cloud account, Docker and Node.js on your computer, and a domain whose DNS you can edit.",
     give: CVM_GIVES,
     cost: "About $87 for Phala's 2-processor, 4 GB server, billed by the minute, plus a domain.",
   },
   "cvm-private": {
-    name: "A confidential VM on a private network",
-    set: { path: "cvm", reach: "private" },
+    name: "A confidential VM on Phala Cloud, on a private network",
+    set: { path: "cvm", reach: "private", cloud: "phala" },
     why: "Your server's chip encrypts its memory, and its disk unlocks only for a server that proves what it runs, so the company you rent from can't read your messages. Only devices on your Tailscale network reach it.",
     need: "A Phala Cloud account, Docker and Node.js on your computer, a Tailscale auth key, and Tailscale on every device.",
     give: `Every member runs Tailscale, phones included, and a phone runs one VPN at a time. The Tailscale name is the community's address for good ${issue(4952)}. ${CVM_GIVES}`,
@@ -252,7 +273,7 @@ export function pick(a: Answers): Outcome | null {
     case "rent":
       return { kind: "setup", track: priv ? "vps-private" : "vps" };
     case "sealed":
-      return { kind: "setup", track: priv ? "cvm-private" : "cvm" };
+      return { kind: "setup", track: priv ? "cvm-aws-private" : "cvm-aws" };
     case "own":
       return { kind: "setup", track: priv ? "own-private" : "own-public" };
     case "cluster":

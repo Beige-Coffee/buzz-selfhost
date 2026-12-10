@@ -180,7 +180,7 @@ export function mountAgent(host: HTMLElement): void {
           </li>
           <li class="ag-card">
             <h3 class="ag-card-h"><span class="ag-n">3</span>Answer when it stops</h3>
-            <p class="ag-card-s">Your agent's part usually takes 5 to 10 minutes. It stops for you at the highlighted steps. Open any step to see what happens.</p>
+            <p class="ag-card-s">${track === "cvm-aws" || track === "cvm-aws-private" ? "Your agent's part takes longer than on a VPS: it rents the server and checks its proof first." : "Your agent's part usually takes 5 to 10 minutes."} It stops for you at the highlighted steps. Open any step to see what happens.</p>
             ${runHTML(t.expect)}
           </li>
         </ol>

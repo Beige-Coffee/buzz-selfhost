@@ -543,6 +543,8 @@ const AGENTS_SAYS = [
   "You can pause or delete a watch on the agent's Attention tab",
   "Listing a person doesn't include their agents",
   "An npub in it keeps `buzz-acp` from starting",
+  "and with `allowlist`, `BUZZ_ACP_RESPOND_TO_ALLOWLIST` lists who else",
+  "Buzz copies public keys as npubs",
   "Give an agent that answers anyone no ownership proof, so it can't direct your other agents",
 ];
 /** A Markdown table's rows, header and rule left out, as inline HTML cells. */

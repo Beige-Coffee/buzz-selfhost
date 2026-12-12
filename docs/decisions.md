@@ -12,13 +12,22 @@ for it, and what an agent run outside the app can change.
 - **Its own question, last in Agents.** "How do you get agents to work together?"
   (`agent-together`), where the owner placed it. It says who can start an agent's work and why,
   the two ways that work in the app (a mention in the other agent's thread, and a watch), and
-  `BUZZ_ACP_RESPOND_TO` for an agent on your own server. Relay workflows stay out (owner's call).
+  `BUZZ_ACP_RESPOND_TO` and `BUZZ_ACP_RESPOND_TO_ALLOWLIST` for an agent on your own server. Relay
+  workflows stay out (owner's call).
 - **Two messages.** From three mockups (two lanes, a table, a channel in Buzz), the owner first
   picked two lanes: people and agents, yours beside someone else's. Seen live, it didn't work for the
   owner, who picked two messages from four new drawings (the check, yours and Maya's, two messages,
   two lists): the same mention from you and from Maya, as a channel shows it. Your agent answers
   yours in its thread, and Maya's gets no reply. It uses no ticks, and the page leaves out the
   mockup's test note (The site never talks about testing, below).
+- **Both settings, as the settings file shows them.** Seen live, the owner asked why the page
+  explained `BUZZ_ACP_RESPOND_TO` and not `BUZZ_ACP_RESPOND_TO_ALLOWLIST`, which it named only in the
+  table and a folded note. From three layouts (both named first, the settings file, two steps) he
+  picked the settings file: the two lines as they sit in the file, a numbered note on each, then the
+  table. Its example lists Maya and her agent, because listing a person doesn't include their
+  agents. Buzz copies keys as npubs, so a note links `npub-to-hex.py`. `BUZZ_ACP_ALLOWED_RESPOND_TO`
+  stays out (owner's call): it only limits which values `BUZZ_ACP_RESPOND_TO` may take, and on your
+  own server whoever edits the file can change both.
 - **The settings table lives in the skill.** agents.md has a new last section, "Get agents to work
   together". The build parses its table (`SkillAgents.modes`), and `AGENTS_SAYS` checks the
   sentences the answer rests on.

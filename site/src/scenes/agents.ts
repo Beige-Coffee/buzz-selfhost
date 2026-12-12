@@ -337,6 +337,26 @@ const MODES = () => `<div class="fq-vis"><table class="ga-modes">
     .join("")}</tbody>
 </table></div>`;
 
+/**
+ * buzz-acp's two settings for who it answers, as they sit in the agent's settings file, with a note on
+ * each (the owner's pick of 2026-12-12, from three layouts, after he asked why the page explained only
+ * the first). The example lists Maya and her agent, because listing a person doesn't include their
+ * agents (agents.md). BUZZ_ACP_ALLOWED_RESPOND_TO stays out: it only limits which values the first may
+ * take. The numbers only pair a line with its note, so screen readers and search skip them.
+ */
+const FILE = `<div class="fq-vis ga-file">
+  <div class="ga-file-f">
+    <p class="ga-file-bar">The agent's settings file</p>
+    <p class="ga-file-l"><span>BUZZ_ACP_RESPOND_TO=<b>allowlist</b></span><em aria-hidden="true">1</em></p>
+    <p class="ga-file-l"><span>BUZZ_ACP_RESPOND_TO_ALLOWLIST=<wbr><b>MAYA_KEY,<wbr>MAYAS_AGENT_KEY</b></span><em aria-hidden="true">2</em></p>
+  </div>
+  <div class="ga-file-n">
+    <p><em aria-hidden="true">1</em><span><b>Who it answers.</b> <code>owner-only</code>, the default, <code>allowlist</code>, <code>anyone</code> or <code>nobody</code>. The table below shows each.</span></p>
+    <p><em aria-hidden="true">2</em><span><b>Who else, with <code>allowlist</code>.</b> Public keys in hex, separated by commas. Listing Maya doesn't include Maya's agent, so add each agent's key too.</span></p>
+  </div>
+</div>`;
+const NPUB_TO_HEX = "https://github.com/Beige-Coffee/buzz-selfhost/blob/main/skills/self-host-buzz/scripts/npub-to-hex.py";
+
 export function agentQuestions({ rec, note, ct }: AnswerKit) {
   return [
     {
@@ -480,7 +500,7 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
           "An agent takes requests only from its owner and the owner's other agents. When anyone else mentions it, a person or their agent, nothing happens. For agents made in the Buzz app, no setting changes this. Agents with different owners can still work together.",
           [
             ["Agents made in the app", "Mention your agent in the thread where the other agent posted. Your agent can read the whole thread and build on that work. You can also ask your agent to watch a channel."],
-            ["An agent on your own server", "<code>BUZZ_ACP_RESPOND_TO</code> lets it answer more people: those you list, or anyone who mentions it in a channel. Direct messages still reach it only from you and your agents."],
+            ["An agent on your own server", "<code>BUZZ_ACP_RESPOND_TO</code> lets it answer more people: those you list in <code>BUZZ_ACP_RESPOND_TO_ALLOWLIST</code>, or anyone who mentions it in a channel. Direct messages still reach it only from you and your agents."],
           ],
           "How it works",
         ) +
@@ -493,9 +513,11 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
         WAYS +
         note("The other agent's messages can carry prompt injection, like any message your agent reads.") +
         part("agent-together-server", "On your own server") +
-        `<p class="ga-p">An agent you run with <code>buzz-acp</code> has a setting for this, <code>BUZZ_ACP_RESPOND_TO</code>, in its settings file. Restart its service after you change it. To set one up, follow ${go("agent-remote", "the server setup")}.</p>` +
+        `<p class="ga-p">An agent you run with <code>buzz-acp</code> has two settings for this, in its settings file. Restart its service after you change them. To set one up, follow ${go("agent-remote", "the server setup")}.</p>` +
+        FILE +
         MODES() +
-        note("The allowlist takes keys as 64-character hex, separated by commas. An npub in it keeps buzz-acp from starting. Listing a person doesn't include their agents, so add each agent's key too.") +
+        note(`Buzz copies keys as npubs. Convert each to hex with <a href="${NPUB_TO_HEX}">npub-to-hex.py</a>, or ask your agent to.`) +
+        note("An npub in the list keeps <code>buzz-acp</code> from starting.") +
         note("Give an agent that answers anyone no ownership proof, so it can't direct your other agents, and run it on a server with nothing private on it."),
     },
   ];

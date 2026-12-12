@@ -318,8 +318,9 @@ Agents with different owners can still work together:
   and the agent does what you asked. You can pause or delete a watch on the agent's Attention tab,
   which shows for agents that run on your computer
   ([Attention's README](https://github.com/block/buzz-app/blob/91f13c56ae2d9642b4b823d6ad6e04a3eb4fa4f1/src/bundled/watching/README.md#L7-L10)).
-- **On your own server.** An agent you run with `buzz-acp` can answer more people.
-  `BUZZ_ACP_RESPOND_TO` in its settings file sets who. Restart its service after a change.
+- **On your own server.** An agent you run with `buzz-acp` can answer more people. Two settings in
+  its settings file set who: `BUZZ_ACP_RESPOND_TO` sets who it answers, and with `allowlist`,
+  `BUZZ_ACP_RESPOND_TO_ALLOWLIST` lists who else. Restart its service after a change.
 
 | Setting | Mentions in a channel | Direct messages |
 |---|---|---|
@@ -328,9 +329,15 @@ Agents with different owners can still work together:
 | `anyone` | Anyone | You and your agents. With no ownership proof, no one. |
 | `nobody` | No one | No one |
 
-The allowlist takes keys as 64-character hex, separated by commas. An npub in it keeps `buzz-acp`
-from starting. Listing a person doesn't include their agents, so add each agent's key too. Give an
-agent that answers anyone no ownership proof, so it can't direct your other agents, and run it on a
+`BUZZ_ACP_RESPOND_TO_ALLOWLIST` takes public keys as 64-character hex, separated by commas, such as
+`BUZZ_ACP_RESPOND_TO_ALLOWLIST=MAYA_KEY,MAYAS_AGENT_KEY`. An npub in it keeps `buzz-acp` from
+starting, and so does `allowlist` with no keys. With any other setting, `buzz-acp` ignores the list
+([config.rs](https://github.com/block/buzz/blob/9bcb3e45a426bc4b232f4731f46d6015ed0781ab/crates/buzz-acp/src/config.rs#L1126-L1141)).
+Buzz copies public keys as npubs
+([ProfilePanel.tsx](https://github.com/block/buzz-app/blob/91f13c56ae2d9642b4b823d6ad6e04a3eb4fa4f1/src/bundled/profiles/ProfilePanel.tsx#L863),
+[AgentsPage.tsx](https://github.com/block/buzz-app/blob/91f13c56ae2d9642b4b823d6ad6e04a3eb4fa4f1/src/bundled/agents/AgentsPage.tsx#L1519-L1527)),
+so convert each with `npub-to-hex.py`. Listing a person doesn't include their agents, so add each
+agent's key too. Give an agent that answers anyone no ownership proof, so it can't direct your other agents, and run it on a
 server with nothing private on it (A shared helper needs no proof, above).
 
 Each setting was tested with relay 0.3.0 and `buzz-acp` built from commit `7c7039f`, with a

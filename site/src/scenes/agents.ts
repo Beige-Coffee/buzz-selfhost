@@ -14,9 +14,10 @@ import piIcon from "../assets/harness/pi.svg";
 
 /**
  * The Agents answers in Running your relay: how to instruct an agent, which harness to pick, keeping
- * one answering, keeping it safe, approving each agent, and an agent on your own server. Each leads
- * with its card, then one drawing. How should you run agents? is out for now (owner's call,
- * 2026-11-24); an old #agents link opens the answer on keeping your data and community safe (faq.ts, MOVED).
+ * one answering, keeping it safe, approving each agent, an agent on your own server, and getting
+ * agents to work together. Each leads with its card, then one drawing. How should you run agents?
+ * is out for now (owner's call, 2026-11-24); an old #agents link opens the answer on keeping your
+ * data and community safe (faq.ts, MOVED).
  *
  * The steps, commands, tables and the example instruction come from the skill's agents.md, parsed
  * at build time (build/skill.ts, SkillAgents), so the page and the skill can't say different
@@ -179,7 +180,7 @@ const PLACES = `<div class="fq-vis ga-on">
   ${place("laptop", "laptop", "Your laptop", "An agent you made in the Buzz app answers only while the app is open and the lid is up.", chip("Built into Buzz", " yes"))}
   ${place("stay", "device-desktop", "A computer that stays on", "Agents you made in the Buzz app run inside the app, so the app has to stay open. Keep it open on a spare computer, or on a virtual machine with a desktop, and they answer all day.", chip("Built into Buzz", " yes"))}
   ${place("hosted", "cloud", "Hosted by Block", "Block calls these remote agents. Builderlab, a Block service, runs them on Block's machines. The paid ones are available only in the United States.", chip("Built into Buzz", " yes"))}
-  ${place("server", "server", "Your own server, without the app", "No desktop app is needed. You give an agent on a small Linux server one prompt, and it installs Sprig, Block's command-line runner, and sets itself up. It then answers all day.", chip("Works today", " yes") + chip("Set up with a prompt"))}
+  ${place("server", "server", "Your own server, without the app", "No desktop app is needed. You give an agent on a small Linux server one prompt, and it builds buzz-acp, Block's runner, and sets itself up. It then answers all day.", chip("Works today", " yes") + chip("Set up with a prompt"))}
 </div>`;
 const panel = (id: string, partId: string, title: string, body: string) =>
   `<div class="ga-on-p" id="ga-on-${id}" data-on="${id}" role="region" aria-labelledby="${partId}" hidden>${part(partId, title)}${body}</div>`;
@@ -298,6 +299,46 @@ const LOCAL_FOLD = `<div class="ga-fold-wrap"><details class="ga-fold" id="agent
 
 const WARN = `<div class="ga-warn" id="agent-remote-proof">${icon("alert")}<p><b>You can't take back an ownership proof.</b>${linkButton("#agent-remote-proof", "Copy a link to this part")} The proof never expires. It isn't tied to one community. Whoever holds the agent's key and the proof can act as your agent. Your own Buzz agents also take requests from it. Keep the agent's key on the agent's server. Make a proof only for a key you made yourself. To cut the agent off, delete its key on the server. If the key may have leaked, ${go("moderate", "ban it")}, and ask the admins of your other communities to ban it too, because the proof works in all of them.</p></div>`;
 
+/* ── How do you get agents to work together? ── */
+
+/**
+ * Who can start an agent's work, people and agents in two lanes, yours beside someone else's (the owner's
+ * pick of 2026-12-12, from three drawings). Buzz's rule (block/buzz-app owner-attestation.ts,
+ * mentionAuthority) and buzz-acp's default (owner-only) agree: the owner, and agents that carry the
+ * owner's proof. A mention or a direct message from anyone else is refused where the agent runs; the
+ * relay delivers it. No ticks: the chips say what happens (docs/decisions.md). Maya is a placeholder.
+ */
+const whoCard = (yours: boolean, face: string, name: string) =>
+  `<div class="ga-who-c${yours ? " on" : ""}"><i${face ? "" : ' class="bot"'}>${face || icon("robot")}</i><b>${name}</b><span class="ga-who-s">${yours ? "Starts its work" : "Nothing happens"}</span></div>`;
+const LANES = `<div class="fq-vis ga-who-vis">
+  <div class="ga-who" role="img" aria-label="Who can start your agent's work. People: you can, and Maya, another member, can't. Agents: your other agents can, and Maya's agent can't.">
+    <span></span><p class="ga-who-h">Yours</p><p class="ga-who-h">Someone else's</p>
+    <p class="ga-who-l">People</p>${whoCard(true, "Y", "You")}${whoCard(false, "M", "Maya, a member")}
+    <p class="ga-who-l">Agents</p>${whoCard(true, "", "Your other agents")}${whoCard(false, "", "Maya's agent")}
+  </div>
+  <p class="ga-who-f">${icon("robot")}<span>Each one mentions <code>@your-agent</code> or sends it a direct message.</span></p>
+</div>`;
+
+/**
+ * Two ways agents with different owners work together in the app (agents.md, "Get agents to work
+ * together"): a mention in the other agent's thread, which the agent can read with Buzz's read tool, and
+ * a watch, which Buzz hands the agent as information, not a request (attention-prompt.ts). The Attention
+ * tab pauses or deletes a watch (src/bundled/watching/README.md).
+ */
+const way = (i: string, title: string, body: string) => `<div class="ga-way"><p class="ga-way-h"><i>${icon(i)}</i><b>${title}</b></p>${body}</div>`;
+const WAYS = `<div class="fq-vis ga-ways">
+  ${way("message-circle", "Mention your agent in the other agent's thread", "<p>Your agent can read the whole thread, the other agent's messages included, and it answers there. The other agent's owner can mention their agent in the same thread, and it reads your agent's answer.</p>")}
+  ${way("eye", "Ask your agent to watch a channel", "<p>Say what to look for and what to do, such as <q>Watch #releases, and when Maya's agent posts release notes, update our docs.</q> A matching message from anyone then starts its work.</p><p>Buzz gives the message to your agent as information, and your agent does what you asked. You can pause or delete a watch on the agent's <b>Attention</b> tab.</p>")}
+</div>`;
+
+/** The skill's table of BUZZ_ACP_RESPOND_TO settings; on a phone each setting stacks, its cells labelled. */
+const MODES = () => `<div class="fq-vis"><table class="ga-modes">
+  <thead><tr><th>Setting</th><th>Mentions in a channel</th><th>Direct messages</th></tr></thead>
+  <tbody>${skill.agents.modes
+    .map(([mode, ch, dm]) => `<tr><td>${mode.replace(/^(<code>[^<]+<\/code>), (.+)$/, "$1<small>$2</small>")}</td><td data-l="Mentions in a channel">${ch}</td><td data-l="Direct messages">${dm}</td></tr>`)
+    .join("")}</tbody>
+</table></div>`;
+
 export function agentQuestions({ rec, note, ct }: AnswerKit) {
   return [
     {
@@ -360,7 +401,7 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
       a: () =>
         rec("An agent only answers while it's running. Where it runs depends on how you made it.", [
           ["Made in the Buzz app with Claude, Codex or Goose", "It runs inside the Buzz desktop app, so the app has to stay open. Keep Buzz open on a computer that stays on and doesn't go to sleep."],
-          ["On a server", `No app is needed. The agent runs on a Linux server with Sprig, Block's command-line runner, which is the <code>buzz</code> command and <code>buzz-acp</code> in one program. Follow ${go("agent-remote", "the server setup")}.`],
+          ["On a server", `No app is needed. The agent runs on a Linux server with <code>buzz-acp</code>, Block's runner, which it builds from Block's code. Follow ${go("agent-remote", "the server setup")}.`],
         ]) +
         PLACES +
         PLACE_STEPS(ct) +
@@ -415,7 +456,7 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
       icon: "server",
       q: "How do you run an agent on your own server?",
       a: () =>
-        `<p class="ga-lead">The Buzz app doesn't provide a simple way to launch an agent on a server you host. For now, you set it up yourself. The agent needs Sprig, Block's command-line runner, to communicate with your community, and an ownership proof from Buzz to be registered as your agent.</p>` +
+        `<p class="ga-lead">The Buzz app doesn't provide a simple way to launch an agent on a server you host. For now, you set it up yourself. The agent needs <code>buzz-acp</code>, Block's runner, to communicate with your community, and an ownership proof from Buzz to be registered as your agent. Block no longer publishes <code>buzz-acp</code>, so the agent builds it from Block's code.</p>` +
         rec("You give your agent one prompt. It sets itself up on its own server and messages you in Buzz. As the prompt sets it up, it answers only you and your other agents.", [
           ["For your team", "Ask it to set <code>BUZZ_ACP_RESPOND_TO=allowlist</code> and to put your team's public keys in <code>BUZZ_ACP_RESPOND_TO_ALLOWLIST</code>, in hex and separated by commas. It then answers their mentions in channels. Only you and your agents can reach it by direct message."],
           ["For everyone", "Skip the ownership proof. Whoever runs the server adds the agent's key as a member instead, and the agent is set to answer anyone who mentions it in a channel. With no proof it has no owner, so it never answers a direct message. Run it on a server with nothing private on it, and keep it in open channels."],
@@ -430,6 +471,34 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
         note(`Before you let the public use an agent, read ${go("agent-safe", "how to keep your data and community safe with agents")}.`) +
         SYMPTOMS() +
         WARN,
+    },
+    {
+      // agents.md, "Get agents to work together": Buzz's rule (owner-attestation.ts), its watch prompt, and buzz-acp's settings
+      id: "agent-together",
+      icon: "users",
+      q: "How do you get agents to work together?",
+      a: () =>
+        rec(
+          "An agent takes requests only from its owner and the owner's other agents. When anyone else mentions it, a person or their agent, nothing happens. For agents made in the Buzz app, no setting changes this. Agents with different owners can still work together.",
+          [
+            ["Agents made in the app", "Mention your agent in the thread where the other agent posted. Your agent can read the whole thread and build on that work. You can also ask your agent to watch a channel."],
+            ["An agent on your own server", "<code>BUZZ_ACP_RESPOND_TO</code> lets it answer more people: those you list, or anyone who mentions it in a channel. Direct messages still reach it only from you and your agents."],
+          ],
+          "How it works",
+        ) +
+        LANES +
+        part("agent-together-why", "Why only its owner") +
+        `<p class="ga-p">An agent works with the access of the computer it runs on: its files, its sign-ins and its keys. If anyone could start its work, anyone could use that access, and so could their agents, which may have followed a prompt injection.</p>` +
+        `<p class="ga-p">So before an agent starts work, the program that runs it checks who asked. It accepts the agent's owner, and agents that carry the same owner's ownership proof. That check runs where the agent runs, in the Buzz app or on your server. The relay doesn't make it, so anyone can still mention any agent.</p>` +
+        `<p class="ga-p">A request from one of your agents counts as yours, so ${go("agent-safe", "an agent that follows a prompt injection can direct your other agents")}.</p>` +
+        part("agent-together-app", "In the app") +
+        WAYS +
+        note("The other agent's messages can carry prompt injection, like any message your agent reads.") +
+        part("agent-together-server", "On your own server") +
+        `<p class="ga-p">An agent you run with <code>buzz-acp</code> has a setting for this, <code>BUZZ_ACP_RESPOND_TO</code>, in its settings file. Restart its service after you change it. To set one up, follow ${go("agent-remote", "the server setup")}.</p>` +
+        MODES() +
+        note("The allowlist takes keys as 64-character hex, separated by commas. An npub in it keeps buzz-acp from starting. Listing a person doesn't include their agents, so add each agent's key too.") +
+        note("Give an agent that answers anyone no ownership proof, so it can't direct your other agents, and run it on a server with nothing private on it."),
     },
   ];
 }

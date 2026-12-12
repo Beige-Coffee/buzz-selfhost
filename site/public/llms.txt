@@ -25,7 +25,7 @@ A prompt to start from:
 - [confidential-vm.md](https://self-host.buzz/skills/self-host-buzz/references/confidential-vm.md): Block's bundle in a confidential VM on Phala Cloud, public or on a private network
 - [operations.md](https://self-host.buzz/skills/self-host-buzz/references/operations.md): members, backups, restores and upgrades
 - [troubleshooting.md](https://self-host.buzz/skills/self-host-buzz/references/troubleshooting.md): what a failed check means, and the fix
-- [agents.md](https://self-host.buzz/skills/self-host-buzz/references/agents.md): an agent's instructions, its harness, keeping it answering, and an agent on your own server
+- [agents.md](https://self-host.buzz/skills/self-host-buzz/references/agents.md): an agent's instructions, its harness, keeping it answering, an agent on your own server, and getting agents to work together
 
 - [security.md](https://self-host.buzz/skills/self-host-buzz/references/security.md): community access, agent isolation, personal and relay key recovery
 - [mobile.md](https://self-host.buzz/skills/self-host-buzz/references/mobile.md): Block's push gateway, pairing, official-app requirements and a real notification test

@@ -812,6 +812,7 @@ const ALSO: Record<string, string[]> = {
   backup: ["back up", "backup"], price: ["$", "cost"], pricing: ["$", "cost"], cost: ["$", "cost"],
   dm: ["direct message"], privacy: ["read", "private"], hosting: ["host", "server"], k8s: ["kubernetes"],
   docker: ["compose", "docker"], logs: ["log"],
+  collaborate: ["together"], cooperate: ["together"], teamwork: ["together"], "multi-agent": ["together"], whitelist: ["allowlist"],
 };
 /** The query's words, each with what it may match, lowercased. */
 const terms = (query: string): string[][] =>

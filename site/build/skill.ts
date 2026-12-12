@@ -64,6 +64,8 @@ export interface SkillAgents {
   prompt: string;
   /** symptom, cause and fix */
   symptoms: [string, string][];
+  /** getting agents to work together: each BUZZ_ACP_RESPOND_TO setting, who its mentions and direct messages reach */
+  modes: [string, string, string][];
 }
 export interface SkillData {
   steps: SkillStep[];
@@ -252,7 +254,7 @@ const PAGE: Record<string, string> = {
   "references/compose.md": "#commands",
   "references/kubernetes.md": "#commands",
   "references/confidential-vm.md": "#commands",
-  // agents.md is six answers in Running your relay: the first leads to the others
+  // agents.md is the Agents answers in Running your relay: the first leads to the others
   "references/agents.md": "#to=fq-tab-agents&q=agents",
   "references/agents.md#run-an-agent-on-your-own-server": "#to=fq-tab-agent-remote&q=agent-remote",
 };
@@ -495,6 +497,7 @@ const AGENT_SECTIONS = [
   "Keep an agent answering",
   "Run an agent on your own server",
   "When it shows as a person, or never answers",
+  "Get agents to work together",
 ];
 const AGENTS_SAYS = [
   "They don't give it tools, logins or permissions",
@@ -524,12 +527,23 @@ const AGENTS_SAYS = [
   "Buzz on phones doesn't read the flag",
   // "How do we run an agent on our own server?": the answer's own words
   "the agent can put them together itself",
-  "Block publishes it as a",
+  "Block removed it from its repository on",
   "the relay then doesn't record who owns the agent",
   "it gets a person's rate limit",
   "To cut an agent off, delete its",
   "The agent's own tools can read that key",
   "`buzz channels set-add-policy --policy anyone` publishes that profile",
+  // "How do you get agents to work together?": the answer's own words
+  "When anyone else mentions it, a person or their agent, nothing happens",
+  "Buzz 1.0 has no setting to change this for an agent made in Buzz",
+  "The relay doesn't make it, so anyone can still mention any agent",
+  "An agent works with the access of the computer it runs on",
+  "Your agent can read the whole thread, the other agent's messages included",
+  "Buzz gives the agent that message as information, not as a request",
+  "You can pause or delete a watch on the agent's Attention tab",
+  "Listing a person doesn't include their agents",
+  "An npub in it keeps `buzz-acp` from starting",
+  "Give an agent that answers anyone no ownership proof, so it can't direct your other agents",
 ];
 /** A Markdown table's rows, header and rule left out, as inline HTML cells. */
 function tableRows(markdown: string, cells: number, where: string): string[][] {
@@ -583,6 +597,7 @@ function agents(dir: string): SkillAgents {
     server: numbered("Run an agent on your own server", 3),
     prompt,
     symptoms: tableRows(section("When it shows as a person, or never answers"), 2, "agents.md symptoms table") as [string, string][],
+    modes: tableRows(section("Get agents to work together"), 3, "agents.md settings table") as [string, string, string][],
   };
 }
 
@@ -624,7 +639,7 @@ export function parseSkill(dir: string): SkillData {
   if (charts.size !== 1) fail(`the skill installs ${charts.size ? [...charts].join(" and ") : "no"} chart version: the page shows one`);
   const chart = [...charts][0];
   const data = { steps, fixes: fixes(dir), ops: ops(dir), mobile: referenceSections(dir, "mobile.md"), agents: agents(dir), home: HOME, preparation: toHTML(readFileSync(join(dir, "references", "manual.md"), "utf8").replace(/^# .*\n/, ""), "references"), pin: { tag: tag!, digest: digest!, commit: commit!, chart } };
-  const agentText = [...data.agents.stayOn, ...data.agents.needs, ...data.agents.server].map((x) => x.html).concat(data.agents.instruction, data.agents.harness.flat(), data.agents.prompt, data.agents.symptoms.flat());
+  const agentText = [...data.agents.stayOn, ...data.agents.needs, ...data.agents.server].map((x) => x.html).concat(data.agents.instruction, data.agents.harness.flat(), data.agents.prompt, data.agents.symptoms.flat(), data.agents.modes.flat());
   for (const text of [...data.steps.map((x) => x.html), ...data.ops.map((x) => x.html), ...data.fixes.flatMap((x) => [x.symptom, x.fix]), ...agentText]) {
     const old = text.match(OLD);
     if (old) fail(`the site would show "${old[0]}": add a rule to CURRENT in build/skill.ts (${text.replace(/<[^>]+>/g, "").slice(0, 80)})`);
@@ -645,6 +660,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`chart: ${data.pin.chart}`);
   for (const t of TRACKS) console.log(`ops ${t}: ${data.ops.filter((o) => o.tracks.includes(t)).map((o) => `${o.kind}/${o.title}`).join(", ")}`);
   const a = data.agents;
-  console.log(`agents: ${a.instruction.length} instruction lines, ${a.harness.length} harnesses, ${a.stayOn.length} stay-on steps, ${a.needs.length} needs, ${a.server.length} server steps, a ${a.prompt.split("\n").length}-line prompt, ${a.symptoms.length} symptoms`);
+  console.log(`agents: ${a.instruction.length} instruction lines, ${a.harness.length} harnesses, ${a.stayOn.length} stay-on steps, ${a.needs.length} needs, ${a.server.length} server steps, a ${a.prompt.split("\n").length}-line prompt, ${a.symptoms.length} symptoms, ${a.modes.length} settings`);
   for (const n of a.needs) console.log(`  need: ${n.title.replace(/<[^>]+>/g, "")} | ${n.html.replace(/<[^>]+>/g, "").slice(0, 90)}`);
 }

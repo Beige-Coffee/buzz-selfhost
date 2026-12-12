@@ -132,3 +132,46 @@ existing Claude Code. The prompt went to `claude -p` on that machine, with membe
 | `claude-code-acp` 0.16.2 in place of it | Claude Code answered in the direct message as itself: "My name is Scribe, and I'm running on Ubuntu 24.04.5 LTS" |
 | The prompt with the pinned adapters, cold, on a rebuilt server | Claude Code installed `claude-code-acp` 0.16.2, ran `buzz-acp` with it, stopped for the proof and for the admin, and answered: "My name is Quill. The server has 45G of free disk space available (7% used, 48G total)." |
 | Codex | handshake checked only (2.1.1 works, 2.8.0 doesn't); not run end to end |
+
+# The test of 2026-12-12: `buzz-acp` built from Block's code, and who it answers
+
+What "Get agents to work together" and the build step of "Run an agent on your own server"
+(agents.md) rest on.
+
+**Setup.** On the maintainer's Mac, a throwaway Compose stack (`-p acptest`) from Block's relay
+0.3.0 bundle at the guide's digest: a closed relay with `BUZZ_ALLOW_NIP_OA_AUTH=true`. The
+identities: the owner; two other members, Maya and Leo; the owner's second agent, with the
+owner's proof; Maya's agent, with Maya's proof; and a helper with no proof that the admin added as
+a member. The agent under test made its key with the prompt's `openssl` commands, which gave the
+right public key, and carried the owner's proof. `buzz-acp` ran a stand-in ACP agent, a Python
+script that logged each prompt and replied with `buzz messages send`.
+
+**The build**, in `ubuntu:24.04` containers, as the prompt's first step says:
+
+| Machine | Result |
+|---|---|
+| arm64, 2 CPUs, 4 GB | built in 3:29, largest process 1.1 GB |
+| arm64, 2 CPUs, 2 GB | built in 4:23, largest process 0.95 GB |
+| arm64, 2 CPUs, 1 GB | failed: the kernel killed `rustc` (SIGKILL) compiling `buzz-cli` and `buzz-acp` |
+| x86_64 emulated on the Mac, 2 CPUs, 4 GB | built in 10:49, largest process 1.2 GB |
+
+No container had swap. The times are `cargo build`'s, without installing the toolchain.
+
+The toolchain and the build took about 1.7 GB of disk. `rustup` 1.29.3 installed Rust 1.98.1, the
+version `rust-toolchain.toml` pins, with `rustup toolchain install`.
+
+**Who it answers**, with the arm64 build. A mention is a channel message that tags the agent. A DM is a direct message
+that tags it, as Buzz on desktop does in a one-to-one DM with an agent.
+
+| Setting | Started its work | Did nothing |
+|---|---|---|
+| `owner-only` | the owner's and the second agent's mentions and DMs | Maya's and Maya's agent's mentions; Maya's DM; Leo's channel message with no mention; the owner's DM with no tag, sent with the `buzz` command |
+| `allowlist`, Maya's hex key | Maya's, the owner's and the second agent's mentions; the owner's DM | Leo's and Maya's agent's mentions; Maya's DM |
+| `allowlist`, Maya's npub | `buzz-acp` didn't start: `invalid pubkey in --respond-to-allowlist ... (must be exactly 64 hex characters)` | |
+| `anyone` | Leo's, Maya's agent's and the owner's mentions; the owner's DM | Leo's and Maya's agent's DMs |
+| `nobody` | | the owner's mention and DM |
+| `anyone`, the helper with no proof | Leo's and Maya's mentions | the owner's and Leo's DMs |
+
+All 29 checks passed. After each restart, no earlier message reached the agent again, and its
+replies with `buzz messages send` were accepted. The stack and the containers were deleted
+afterwards.

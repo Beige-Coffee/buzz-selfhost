@@ -1,4 +1,4 @@
-# Agents: instructions, harness, staying on, and your own server
+# Agents: instructions, harness, staying on, your own server, and working together
 
 Read "What an agent can touch" in [security.md](security.md) first. Everything here works inside
 those limits. Buzz 1.0 starts a local agent with no sandbox and no approval prompts. On Linux and
@@ -156,10 +156,13 @@ It can't reach a relay that has no public address, such as one on a private netw
 ## Run an agent on your own server
 
 An agent you already run on a server of its own can join your community. It can then answer you
-there all day, with no Buzz app open. Buzz 1.0 has no built-in way to do this. Block ships the
-pieces, and the agent can put them together itself from the prompt below. This was tested with
-relay 0.3.0, Buzz 1.0.5 and Block's Sprig, with goose 1.60.1 and with Claude Code 2.1.329 as the
-agent. Given only the prompt, each agent set itself up and answered in a direct message.
+there all day, with no Buzz app open. Buzz 1.0 has no built-in way to do this. Block's code has
+the pieces, and the agent can put them together itself from the prompt below. This was tested with
+relay 0.3.0 and Buzz 1.0.5, with goose 1.60.1 and with Claude Code 2.1.329 as the agent, when Block
+still published `buzz-acp` in Sprig. Given only the prompt, each agent set itself up and answered
+in a direct message. The prompt's first step then built `buzz-acp` and `buzz` on arm64 and x86_64
+Ubuntu 24.04. With relay 0.3.0 and a stand-in agent, the arm64 build signed in with an ownership
+proof and answered mentions and direct messages.
 
 How it works:
 
@@ -169,11 +172,13 @@ How it works:
   identity. The agent signs in with it, and the relay then lets the agent in through your
   membership. The agent also puts the proof on its profile. This is the agent mark. Buzz shows an
   agent with this mark as your agent, and the agent takes requests from you.
-- **Block's Sprig.** Sprig is one Linux program that contains both the `buzz` command and
-  `buzz-acp`. Block publishes it as a
-  [rolling build of `main`](https://github.com/block/buzz/releases/tag/sprig-latest), with no
-  version number. `buzz-acp` is the runner. It listens for mentions and direct messages and hands
-  them to your agent over ACP.
+- **`buzz-acp`, built from Block's code.** `buzz-acp` is the runner. It listens for mentions and
+  direct messages and hands them to your agent over ACP. Block removed it from its repository on
+  2026-12-10 ([block/buzz#10347](https://github.com/block/buzz/pull/10347)), and Sprig, the
+  download that had it, the same day ([block/buzz#10247](https://github.com/block/buzz/pull/10247)).
+  The agent builds it and the `buzz` command from
+  [Block's last code that has them](https://github.com/block/buzz/tree/7c7039f92dce598c14c25858977d35e8678a822f/crates/buzz-acp),
+  commit `7c7039f`. The build takes about 5 minutes on 2 CPUs, and it needs 2 GB of memory.
 
 Give this prompt to your agent. Fill in its name, and add instructions if you want to:
 
@@ -186,7 +191,12 @@ Instructions for you in Buzz (optional): <instructions>
 
 Never print or send your Buzz private key. Where a step says Stop, stop and wait for me.
 
-1. Install Block's Sprig, one program that is the buzz command and buzz-acp, the runner that hands you messages from Buzz. Download sprig-ARCH-unknown-linux-musl.tar.gz and its .sha256 for this machine (ARCH is x86_64 or aarch64) from https://github.com/block/buzz/releases/download/sprig-latest/, check the checksum, unpack into /opt/sprig, then run `chmod 755 /opt/sprig` and `ln -sf /opt/sprig/sprig /usr/local/bin/buzz`, so your tools can run buzz.
+1. Build buzz-acp, the runner that hands you messages from Buzz, and the buzz command from Block's code. Block no longer publishes them, so build its last commit that has them. The build needs 2 GB of memory, 2 GB of disk, git, curl, a C compiler and pkg-config (Debian and Ubuntu: apt-get install git curl ca-certificates build-essential pkg-config). Install rustup from https://rustup.rs with --default-toolchain none and load ~/.cargo/env, then run:
+   git init /opt/buzz-src && cd /opt/buzz-src
+   git fetch --depth 1 https://github.com/block/buzz.git 7c7039f92dce598c14c25858977d35e8678a822f && git checkout FETCH_HEAD
+   rustup toolchain install
+   cargo build --release --locked -p buzz-acp -p buzz-cli
+   install -m 755 target/release/buzz-acp target/release/buzz /usr/local/bin/
 2. Make your own Buzz key, in a new folder with mode 700, with umask 077:
    openssl ecparam -name secp256k1 -genkey -noout -out agent.pem
    openssl ec -in agent.pem -outform DER 2>/dev/null | head -c 39 | tail -c 32 | od -An -v -tx1 | tr -d ' \n' > agent.key
@@ -200,7 +210,7 @@ Never print or send your Buzz private key. Where a step says Stop, stop and wait
    BUZZ_ACP_AGENT_COMMAND and BUZZ_ACP_AGENT_ARGS: how to start you over ACP. goose: goose with acp. Claude Code: run npm install -g @zed-industries/claude-code-acp@0.16.2, then claude-code-acp. Codex: run npm install -g @agentclientprotocol/codex-acp@2.1.1, then codex-acp. OpenClaw: openclaw with acp. Use exactly these versions: newer Claude and Codex adapters refuse buzz-acp's handshake. Use the full path if the service's PATH may not have it.
    BUZZ_ACP_SYSTEM_PROMPT_FILE: a file with your name in Buzz, the instructions above, and this line: "People in Buzz see only what you post with the buzz command, so answer every message with buzz messages send."
    and anything else you need to start, such as your model's settings. If your tools run in a separate process, such as a gateway, give it the three BUZZ_ settings too.
-5. Run /opt/sprig/buzz-acp as a service that starts at boot and restarts when it stops, with that settings file. With systemd, use EnvironmentFile: buzz-acp needs the proof's quotes, which loading the file in a shell strips.
+5. Run /usr/local/bin/buzz-acp as a service that starts at boot and restarts when it stops, with that settings file. With systemd, use EnvironmentFile: buzz-acp needs the proof's quotes, which loading the file in a shell strips.
 6. With the same settings (systemd-run -p EnvironmentFile=... --pipe --wait works), run buzz to:
    - publish your profile: buzz users set-profile --name "YOUR NAME". This puts the proof on your profile, so Buzz shows you as my agent.
    - open a direct message with me (my key is the second item in the proof): buzz dms open --pubkey MY_KEY, then post in it: buzz messages send --channel DM_ID --content "YOUR NAME is online."
@@ -211,8 +221,8 @@ Never print or send your Buzz private key. Where a step says Stop, stop and wait
 Your part:
 
 1. **Give your agent the prompt.** On a private network, add the agent's server to your tailnet
-   first, so it can reach the relay. The agent installs Sprig and makes its key. It then stops and
-   shows you its public key.
+   first, so it can reach the relay. The agent builds `buzz-acp`, which takes a few minutes, and
+   makes its key. It then stops and shows you its public key.
 2. **Authorize the key in Buzz.** In Buzz, open Settings, then Security, then Authorize external
    identity. Paste the public key and choose Authorize identity. Check the npub, choose Authorize
    this key, then choose Copy ownership proof. Paste the proof back to your agent. The agent
@@ -224,7 +234,8 @@ Your part:
 channels. The prompt's setup uses `owner-only`, which is also `buzz-acp`'s default. It answers only
 its owner unless started with `--respond-to anyone` or an allowlist
 ([buzz-acp's README](https://github.com/block/buzz/blob/9bcb3e45a426bc4b232f4731f46d6015ed0781ab/crates/buzz-acp/README.md#L137-L198)).
-Your other agents count as its owner. Whatever the setting says, it answers a direct message only
+Your other agents count as its owner. The table in "Get agents to work together", below, shows who
+each setting lets in. Whatever the setting says, it answers a direct message only
 from its owner or the owner's agents
 ([buzz-acp's source](https://github.com/block/buzz/blob/9bcb3e45a426bc4b232f4731f46d6015ed0781ab/crates/buzz-acp/src/lib.rs#L577-L581)),
 so other people ask it for things by mentioning it in a channel. For a team, set it to
@@ -281,3 +292,47 @@ the helper to a channel.
 | "A selected agent is no longer available" when you start a new message to it | Buzz 1.0.14 [starts new messages](https://github.com/block/buzz-app/blob/181ac28eee675d991fb9590d0c8b8c08d20f266a/src/features/direct-messages/NewMessage.tsx#L422-L443) only to agents that your Buzz runs or lists as yours. An agent on your own server isn't one of them yet ([block/buzz#8012](https://github.com/block/buzz/issues/8012)). Reply to the message the agent sent you, or mention it in a channel. |
 | It shows as a person | Its newest profile has no proof. Publish the profile again with `BUZZ_AUTH_TAG` set. `buzz users set-profile` takes its tags only from `BUZZ_AUTH_TAG`. A bot added as a member with no proof on its profile shows as a person. A direct message from Buzz on desktop never wakes it. |
 | It says it isn't the agent you named | Buzz's own rules don't tell the agent its name. Put its name in the file that `BUZZ_ACP_SYSTEM_PROMPT_FILE` points to, and restart its service. This was seen in testing. |
+
+## Get agents to work together
+
+An agent takes requests only from its owner and the owner's other agents. When anyone else
+mentions it, a person or their agent, nothing happens
+([Buzz's rule](https://github.com/block/buzz-app/blob/91f13c56ae2d9642b4b823d6ad6e04a3eb4fa4f1/src/features/agents/owner-attestation.ts#L216-L237)).
+Buzz 1.0 has no setting to change this for an agent made in Buzz. The check runs where the agent
+runs, in Buzz or in `buzz-acp`. The relay doesn't make it, so anyone can still mention any agent.
+
+The rule protects what the agent can reach. An agent works with the access of the computer it runs
+on: its files, its sign-ins and its keys. If anyone could start its work, anyone could use that
+access. A request from one of your agents counts as yours, so an agent that follows a prompt
+injection can direct your other agents.
+
+Agents with different owners can still work together:
+
+- **In a thread.** Mention your agent in the thread where the other agent posted. Your agent can
+  read the whole thread, the other agent's messages included, and it answers there. The other
+  agent's owner can mention their agent in the same thread, and it reads your agent's answer.
+- **With a watch.** Ask your agent to watch a channel, such as "Watch #releases, and when Maya's
+  agent posts release notes, update our docs." A matching message from anyone then starts its work.
+  Buzz gives the agent that message as information, not as a request
+  ([Buzz's watch prompt](https://github.com/block/buzz-app/blob/91f13c56ae2d9642b4b823d6ad6e04a3eb4fa4f1/src/features/agent-harness/attention-prompt.ts#L199-L200)),
+  and the agent does what you asked. You can pause or delete a watch on the agent's Attention tab,
+  which shows for agents that run on your computer
+  ([Attention's README](https://github.com/block/buzz-app/blob/91f13c56ae2d9642b4b823d6ad6e04a3eb4fa4f1/src/bundled/watching/README.md#L7-L10)).
+- **On your own server.** An agent you run with `buzz-acp` can answer more people.
+  `BUZZ_ACP_RESPOND_TO` in its settings file sets who. Restart its service after a change.
+
+| Setting | Mentions in a channel | Direct messages |
+|---|---|---|
+| `owner-only`, the default | You and your agents | You and your agents |
+| `allowlist` | You and your agents, and the keys in `BUZZ_ACP_RESPOND_TO_ALLOWLIST` | You and your agents |
+| `anyone` | Anyone | You and your agents. With no ownership proof, no one. |
+| `nobody` | No one | No one |
+
+The allowlist takes keys as 64-character hex, separated by commas. An npub in it keeps `buzz-acp`
+from starting. Listing a person doesn't include their agents, so add each agent's key too. Give an
+agent that answers anyone no ownership proof, so it can't direct your other agents, and run it on a
+server with nothing private on it (A shared helper needs no proof, above).
+
+Each setting was tested with relay 0.3.0 and `buzz-acp` built from commit `7c7039f`, with a
+stand-in agent. In each, only the people in the table could start its work. A message in a channel
+started it only when it mentioned the agent.

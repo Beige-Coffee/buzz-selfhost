@@ -1,7 +1,35 @@
 # Decisions
 
 What was decided for the guide and the skill, and why. Facts behind these are in
-[research.md](research.md). Last updated 2026-12-09.
+[research.md](research.md). Last updated 2026-12-12.
+
+## Agents working together, and `buzz-acp` from Block's code (2026-12-12)
+
+After a question on X about mentioning someone else's agent, the owner asked for an answer on how
+agents work together: why an agent takes requests only from its owner, that the app has no setting
+for it, and what an agent run outside the app can change.
+
+- **Its own question, last in Agents.** "How do you get agents to work together?"
+  (`agent-together`), where the owner placed it. It says who can start an agent's work and why,
+  the two ways that work in the app (a mention in the other agent's thread, and a watch), and
+  `BUZZ_ACP_RESPOND_TO` for an agent on your own server. Relay workflows stay out (owner's call).
+- **Two lanes.** From three mockups (two lanes, a table, a channel in Buzz), the owner picked two
+  lanes: people and agents, yours beside someone else's. Its chips say Starts its work and Nothing
+  happens, with no ticks, and the page leaves out the mockup's test note (The site never talks about
+  testing, below).
+- **The settings table lives in the skill.** agents.md has a new last section, "Get agents to work
+  together". The build parses its table (`SkillAgents.modes`), and `AGENTS_SAYS` checks the
+  sentences the answer rests on.
+- **Sprig is gone, so the agent builds `buzz-acp`.** On 2026-12-10 Block retired Sprig
+  (block/buzz#10247) and removed `buzz-acp` from its repository (block/buzz#10347), and the
+  `sprig-latest` download the prompt used answers 404. The owner picked building from Block's
+  code: the prompt's first step builds `buzz-acp` and `buzz` at commit `7c7039f`, the last one
+  that has them, with the Rust version its `rust-toolchain.toml` pins. The rest of the setup is
+  unchanged. No commit touched `buzz-acp`'s `acp.rs` between the Sprig build tested on 2026-11-19
+  (`729cb10`) and `7c7039f`, so its handshake is the same and the pinned Claude and Codex adapters
+  stay.
+- **Tested locally on 2026-12-12**, as [remote-agent-test.md](remote-agent-test.md) records: the
+  build on arm64 and x86_64 Ubuntu 24.04, and each setting with relay 0.3.0 and a stand-in agent.
 
 ## A confidential VM, as a fourth setup (2026-12-09)
 

@@ -533,23 +533,24 @@ a.mp-link:hover { background: #2b2724; }
   .ga-three li { grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; }
   .ga-three-h { grid-row: span 2; align-self: start; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #f4f4f0; color: var(--ink); }
 }
-/* who can start an agent's work: people and agents in two lanes, yours beside someone else's */
-:is(.ga-who-vis, .ga-ways) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ga-who { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; }
-.ga-who-h, .ga-who-l { margin: 0; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.ga-who-h { padding: 0 4px; }
-.ga-who-l { align-self: center; }
-.ga-who-c { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line-2); background: #fff; }
-.ga-who-c.on { border-color: rgb(215 215 46 / 85%); box-shadow: 0 0 0 3px rgb(215 215 46 / 20%); }
-.ga-who-c i { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #f2f2ed; font: 600 13px var(--sans); font-style: normal; color: var(--ink); }
-.ga-who-c i.bot { border-radius: 10px; }
-.ga-who-c i svg { width: 18px; height: 18px; }
-.ga-who-c b { font-size: 14px; font-weight: 600; line-height: 1.25; }
-.ga-who-s { justify-self: start; padding: 2px 9px; border-radius: 99px; background: #f2f2ed; font: 600 11.5px var(--mono); color: var(--ink-3); }
-.ga-who-c.on .ga-who-s { background: var(--accent); color: var(--ink); }
-.ga-who-f { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 80px; font-size: 13.5px; color: var(--ink-2); }
-.ga-who-f svg { flex: none; width: 18px; height: 18px; }
-.ga-who-f code { padding: 2px 8px; border-radius: 7px; background: var(--code); font-size: 12px; color: #e9e6df; }
+/* who can start an agent's work: the same mention from you and from Maya, as a channel shows it */
+:is(.ga-ask, .ga-ways) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ga-ask { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ga-ask-p { display: grid; align-content: start; gap: 12px; padding: 12px 14px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: #fff; }
+.ga-ask-p.on { border-color: rgb(215 215 46 / 85%); box-shadow: 0 0 0 3px rgb(215 215 46 / 20%); }
+.ga-ask-h { margin: 0; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.ga-ask-m { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: start; }
+.ga-ask-m i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ebe9e1; font: 600 13px var(--sans); font-style: normal; color: var(--ink); }
+.ga-ask-m i.bot { border-radius: 10px; }
+.ga-ask-m i svg { width: 18px; height: 18px; }
+.ga-ask-m p { margin: 0; font-size: 14px; line-height: 1.45; }
+.ga-ask-n { font-weight: 600; }
+.ga-ask-n small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.ga-ask-at { font-weight: 600; color: var(--blue); }
+.ga-ask-r { margin-left: 14px; padding-left: 12px; border-left: 2px solid var(--line-2); }
+.ga-ask-r i { background: var(--accent); }
+.ga-ask-none { margin: 0 0 0 42px; padding: 9px 10px; border: 1.5px dashed rgb(35 30 30 / 18%); border-radius: 10px; font: 500 12px var(--mono); color: var(--ink-3); }
+.ga-ask-f { margin: 0; font-size: 12.5px; color: var(--ink-3); }
 /* two ways agents with different owners work together in the app */
 .ga-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ga-way { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: #fff; }
@@ -568,14 +569,7 @@ a.mp-link:hover { background: #2b2724; }
 .ga-modes td small { display: block; font-size: 12.5px; color: var(--ink-3); }
 .ga-modes code { font-size: 0.9em; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
-  .ga-who { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .ga-who > span { display: none; }
-  .ga-who-l { grid-column: 1 / -1; margin-top: 6px; }
-  .ga-who-c { grid-template-columns: minmax(0, 1fr); padding: 10px; }
-  .ga-who-c i { grid-row: auto; }
-  .ga-who-f { align-items: flex-start; margin-left: 0; }
-  .ga-who-f svg { margin-top: 1px; }
-  .ga-ways { grid-template-columns: minmax(0, 1fr); }
+  .ga-ask, .ga-ways { grid-template-columns: minmax(0, 1fr); }
   .ga-modes thead { display: none; }
   .ga-modes, .ga-modes tbody, .ga-modes tr, .ga-modes td { display: block; }
   .ga-modes tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }

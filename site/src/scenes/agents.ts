@@ -302,21 +302,19 @@ const WARN = `<div class="ga-warn" id="agent-remote-proof">${icon("alert")}<p><b
 /* ── How do you get agents to work together? ── */
 
 /**
- * Who can start an agent's work, people and agents in two lanes, yours beside someone else's (the owner's
- * pick of 2026-12-12, from three drawings). Buzz's rule (block/buzz-app owner-attestation.ts,
- * mentionAuthority) and buzz-acp's default (owner-only) agree: the owner, and agents that carry the
- * owner's proof. A mention or a direct message from anyone else is refused where the agent runs; the
- * relay delivers it. No ticks: the chips say what happens (docs/decisions.md). Maya is a placeholder.
+ * Who can start an agent's work, as the same mention from you and from Maya in a channel (the owner's
+ * pick of 2026-12-12, from four drawings, after the two lanes it replaces were seen live). Buzz's rule
+ * (block/buzz-app owner-attestation.ts, mentionAuthority) and buzz-acp's default (owner-only) agree: the
+ * owner, and agents that carry the owner's proof. A mention from anyone else is refused where the agent
+ * runs; the relay delivers it. An agent answers a channel mention in its thread, drawn as an indented
+ * reply. No ticks (docs/decisions.md). Maya is a placeholder.
  */
-const whoCard = (yours: boolean, face: string, name: string) =>
-  `<div class="ga-who-c${yours ? " on" : ""}"><i${face ? "" : ' class="bot"'}>${face || icon("robot")}</i><b>${name}</b><span class="ga-who-s">${yours ? "Starts its work" : "Nothing happens"}</span></div>`;
-const LANES = `<div class="fq-vis ga-who-vis">
-  <div class="ga-who" role="img" aria-label="Who can start your agent's work. People: you can, and Maya, another member, can't. Agents: your other agents can, and Maya's agent can't.">
-    <span></span><p class="ga-who-h">Yours</p><p class="ga-who-h">Someone else's</p>
-    <p class="ga-who-l">People</p>${whoCard(true, "Y", "You")}${whoCard(false, "M", "Maya, a member")}
-    <p class="ga-who-l">Agents</p>${whoCard(true, "", "Your other agents")}${whoCard(false, "", "Maya's agent")}
-  </div>
-  <p class="ga-who-f">${icon("robot")}<span>Each one mentions <code>@your-agent</code> or sends it a direct message.</span></p>
+const askMsg = (face: string, name: string, text: string, role = "") =>
+  `<div class="ga-ask-m${face ? "" : " ga-ask-r"}"><i${face ? "" : ' class="bot"'}>${face || icon("robot")}</i><div><p class="ga-ask-n">${name}${role ? `<small>${role}</small>` : ""}</p><p>${text}</p></div></div>`;
+const ASK = `<span class="ga-ask-at">@your-agent</span> can you summarize this thread?`;
+const ASKS = `<div class="fq-vis ga-ask" role="img" aria-label="Two channel messages. You ask your agent to summarize the thread, and it replies. Maya asks the same, and nothing happens. The same goes for your other agents and for Maya's agent.">
+  <div class="ga-ask-p on"><p class="ga-ask-h">You ask</p>${askMsg("Y", "You", ASK)}${askMsg("", "your-agent", "Here's the summary: the launch moves to Friday.", "your agent")}<p class="ga-ask-f">The same for your other agents.</p></div>
+  <div class="ga-ask-p"><p class="ga-ask-h">Maya asks</p>${askMsg("M", "Maya", ASK)}<p class="ga-ask-none">No reply. Nothing happens.</p><p class="ga-ask-f">The same for Maya's agent.</p></div>
 </div>`;
 
 /**
@@ -486,7 +484,7 @@ export function agentQuestions({ rec, note, ct }: AnswerKit) {
           ],
           "How it works",
         ) +
-        LANES +
+        ASKS +
         part("agent-together-why", "Why only its owner") +
         `<p class="ga-p">An agent works with the access of the computer it runs on: its files, its sign-ins and its keys. If anyone could start its work, anyone could use that access, and so could their agents, which may have followed a prompt injection.</p>` +
         `<p class="ga-p">So before an agent starts work, the program that runs it checks who asked. It accepts the agent's owner, and agents that carry the same owner's ownership proof. That check runs where the agent runs, in the Buzz app or on your server. The relay doesn't make it, so anyone can still mention any agent.</p>` +

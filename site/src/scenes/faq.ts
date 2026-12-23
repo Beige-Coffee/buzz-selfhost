@@ -61,13 +61,15 @@ const PRIVATE_PEOPLE =
   "<b>On a private network</b>, each person also joins your Tailscale network on every device they use Buzz on. For a company, Tailscale costs from $8 a month for each person.";
 
 /**
- * The iPhone app's two starter channels (block/buzz mobile/lib/app.dart, the same in mobile-v1.0.0-rc.3,
- * v1.1.0-rc.3 and main). After someone joins with an invite link, it looks for open, unarchived streams
+ * The iPhone app's two starter channels (block/buzz-mobile lib/app.dart, in block/buzz until 2026-12-04; read
+ * at ab1db81, 2026-12-23). After someone joins with an invite link, it looks for open, unarchived streams
  * named general and welcome-everyone, and creates any that's missing; whoever creates a channel owns it
  * (buzz-db store/channel.rs). If the relay refuses, the join fails with "Starter channels could not be set
  * up". A private channel doesn't hold the name, so the phone adds an open one beside it. An archived
  * channel or a forum does hold it: phones before 0.28 then fail (app.dart:150 at mobile-v0.27.2-rc.1), and
  * later ones fail on an archived holder their channel list doesn't show (app.dart:171-196 at v1.1.0-rc.3).
+ * A private channel that a phone created holds the phone's fixed channel ID: builds before
+ * mobile-v1.15.0-rc.24 fail on it, and later ones skip it (block/buzz-mobile#89, 2026-12-17).
  */
 const chan = (lock: boolean, name: string, tag: string, cls = "") =>
   `<p class="fq-ch${cls}">${icon(lock ? "lock" : "hash")}<span>${name}</span><em>${tag}</em></p>`;
@@ -150,13 +152,17 @@ const MODERATION =
 
 
 /**
- * The two starter channels, and why: phones look for them by name (block/buzz mobile/lib/app.dart; a
- * missing one is created by the first phone, an archived one or a forum can stop the join), and
+ * The two starter channels, and why: phones look for them by name (block/buzz-mobile lib/app.dart; a
+ * missing one is created by the first phone, an archived one or a forum is skipped), and
  * welcome-everyone doubles as the welcome channel. Starter channels come from invite claims
  * (block/buzz#8594), not from add-member on the server.
  */
-/** The phone join bug, in red wherever the two channels come up (block/buzz#9377, filed 2026-11-13). */
-const PHONE_JOIN = `<div class="fq-alert" role="note">${icon("alert")}<div><p class="fq-alert-h">Phones can fail to join</p><p>After someone joins with a link, Buzz on iPhone looks for open channels named exactly <code>general</code> and <code>welcome-everyone</code>. Check that both exist before you invite anyone, and keep them open. If a starter channel that a phone created is later made private, every later phone join can stop with "Starter channels could not be set up" (<a href="https://github.com/block/buzz/issues/9377">block/buzz#9377</a>). An archived channel or a forum with either name doesn't stop the join, but the phone then skips that channel. If either one is missing, the first phone that joins creates it, and that person owns it.</p></div></div>`;
+/**
+ * What phones do about the two channels, in red wherever they come up. Older phone apps also stop on a private
+ * channel that a phone created (block/buzz#9377, filed 2026-11-13, fixed in block/buzz-mobile#89 on 2026-12-17).
+ * Once the App Store's Buzz is known to have the fix, the sentences about older phone apps can go.
+ */
+const PHONE_JOIN = `<div class="fq-alert" role="note">${icon("alert")}<div><p class="fq-alert-h">Phones create missing starter channels</p><p>After someone joins with a link, Buzz on iPhone looks for open channels named exactly <code>general</code> and <code>welcome-everyone</code>. If either one is missing, the first phone that joins creates it, and that person owns it. Check that both exist before you invite anyone, and keep them open. The phone skips an archived channel or a forum with either name. If a starter channel that a phone created is later made private, older phone apps can stop with "Starter channels could not be set up" (<a href="https://github.com/block/buzz/issues/9377">block/buzz#9377</a>). Block has fixed that in the phone app's code (<a href="https://github.com/block/buzz-mobile/pull/89">block/buzz-mobile#89</a>). If someone sees that message, have them update Buzz on their phone first.</p></div></div>`;
 
 const CHANNELS = `<div class="fq-chans">
   <h4 class="ga-h">Create two starter channels before anyone joins</h4>
@@ -360,18 +366,19 @@ const FIELDS_HTML = `<dl class="fq-fields">${FIELDS.map(([k, v]) => `<div><dt>${
  * src/features/updates/updates.ts, hourly, installed from the Update button, UpdateAction.tsx), push through
  * push.buzz.xyz (the relay's public key, IP and wake timing; a fixed payload, crates/buzz-push-gateway/src/model.rs;
  * docs/buzz-push.md calls it experimental), Builderlab's key backup and community list (block/buzz-app#2325,
- * known-communities), and from Buzz 1.0.9 message search's reranking while signed in to Builderlab
+ * known-communities), and in Buzz 1.0.9 to 1.0.19 message search's reranking while signed in to Builderlab
  * (block/buzz-app#3748: src/app/shell/message-rerank.ts sends the query and up to 60 results, each cut to 700
- * characters; src/bundled/builderlab/decisions.tsx answers only for a signed-in account Builderlab allows).
+ * characters). From 1.0.21 (block/buzz-app#3900) Builderlab answers only in communities its sign-in server
+ * covers, the ones Block hosts (src/features/federated-identity/built-in-server.json), so never in yours.
  */
 const svc = (i: string, t: string, d: string, off: string) =>
   `<div class="sv-card"><div class="sv-head"><i>${icon(i)}</i><b>${t}</b></div><p>${d}</p><p class="sv-off">${icon("settings")}<span>${off}</span></p></div>`;
 const DEPS = `<div class="fq-vis sv-wrap">
-  <p class="sv-banner">${icon("eye-off")}<span><b>None of these services receives your messages or files, with two exceptions.</b> Messages, files and the member list stay on your server. An agent Block hosts is one, because Block's machines process everything it reads. Message search is the other: while you're signed in to Builderlab, the desktop app can send your search words and the top matching messages to Builderlab to sort them.</span></p>
+  <p class="sv-banner">${icon("eye-off")}<span><b>None of these services receives your messages or files, with one exception.</b> Messages, files and the member list stay on your server. The exception is an agent Block hosts, because Block's machines process everything it reads.</span></p>
   <div class="sv-grid">
     ${svc("download", "Apps and images", "Block publishes the Buzz apps and the relay's images. The desktop app checks for updates every hour and downloads them. They install when you choose the <b>Update</b> button at the top of the window, which restarts the app.", "You need the apps to use Buzz.")}
     ${svc("bell", "iPhone notifications", "Notifications go through Block's gateway, <code>push.buzz.xyz</code>. No message text passes through it. The gateway sees your relay's public key, your server's IP address and when it wakes which phone. Each phone also signs up with the gateway, so Block keeps each phone's Apple push token and sees the phone's IP address and which relays it uses. Apple sees when a phone is woken. Block calls push experimental.", "Turn it off with <code>BUZZ_PUSH_ENABLED=false</code> on the relay.")}
-    ${svc("user", "Builderlab accounts", "When you sign in to Builderlab, Block's service, Block can get a copy of your key. It also learns which communities you join. While you're signed in, message search can send your search words and the top matching messages to Builderlab to sort them.", "Make your key with nak, and don't sign in to Builderlab with it.")}
+    ${svc("user", "Builderlab accounts", "When you sign in to Builderlab, Block's service, Block can get a copy of your key. It also learns which communities you join. Before Buzz 1.0.21, message search could also send your search words and the top matching messages to Builderlab while you were signed in, so keep Buzz up to date.", "Make your key with nak, and don't sign in to Builderlab with it.")}
   </div>
 </div>`;
 
@@ -775,7 +782,7 @@ const GROUPS: [string, Question[]][] = [
         icon: "link",
         q: "What still depends on Block?",
         a:
-          rec("Your relay runs without Block, but the Buzz apps, iPhone notifications and Builderlab accounts all come from Block. None of them gets your messages or files, with two exceptions: an agent Block hosts, whose machines process what it reads, and message search while you're signed in to Builderlab, which can send the top matching messages to Builderlab to sort them.", undefined, "How it works") +
+          rec("Your relay runs without Block, but the Buzz apps, iPhone notifications and Builderlab accounts all come from Block. None of them gets your messages or files, with one exception: an agent Block hosts, whose machines process what it reads. Before Buzz 1.0.21, message search could also send the top matching messages to Builderlab while you were signed in, so update Buzz if yours is older.", undefined, "How it works") +
           DEPS +
           note("If Block stopped running these services, your relay would keep running. You would lose app updates and phone notifications."),
       },

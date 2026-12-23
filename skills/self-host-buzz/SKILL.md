@@ -278,7 +278,7 @@ so with no admins, only the owner invites.
 **Before anyone joins by phone.** After someone joins with an invite link, Buzz on iPhone looks for
 open channels named `general` and `welcome-everyone`, and creates any that's missing, which makes
 that person its owner
-([the app's setup](https://github.com/block/buzz/blob/5bfbda4c3355771601b921f90d8941a7c80c9899/mobile/lib/app.dart#L139-L215)).
+([the app's setup](https://github.com/block/buzz-mobile/blob/ab1db81d8d29681d962f8cdf6d4ab2a83465c8ac/lib/app.dart#L151-L234)).
 If the relay refuses, their join stops at "Starter channels could not be set up". Since Buzz 1.0.0,
 the owner's Buzz creates an open `general` and makes it a starter channel the first time it opens a
 new, empty community
@@ -287,10 +287,12 @@ and the relay refuses a second open channel with that name. So before the first 
 checks that `general` has Starter channel turned on (if `general` is missing, they
 create it as an open channel), then creates `welcome-everyone` as an open channel and turns on the
 same setting there. Phones skip an archived channel or a forum with either name, so new members
-miss that channel. A join stops when a starter channel that a phone created is later made private
-(block/buzz#9377). Give a private channel another name. Phones ignore a private `general` or
-`welcome-everyone`, and add an open one if none exists. Pairing a phone from the desktop app
-doesn't run this.
+miss that channel. An older phone app also stops when a starter channel that a phone created was
+later made private (block/buzz#9377). Block fixed that on 2026-12-17
+([block/buzz-mobile#89](https://github.com/block/buzz-mobile/pull/89)), and a phone app with the fix
+skips that channel. This guide hasn't checked which App Store version has it. Give a private channel
+another name. Phones ignore a private `general` or `welcome-everyone`, and add an open one if none
+exists. Pairing a phone from the desktop app doesn't run this.
 
 **A welcome channel.** Phones open `welcome-everyone` after joining, so it makes a good welcome
 channel, with `general` left open for talk. For an open community, make it view-only so the welcome

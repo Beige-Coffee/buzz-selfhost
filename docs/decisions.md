@@ -1,7 +1,28 @@
 # Decisions
 
 What was decided for the guide and the skill, and why. Facts behind these are in
-[research.md](research.md). Last updated 2026-12-12.
+[research.md](research.md). Last updated 2026-12-23.
+
+## Caught up with Buzz 1.0.22 and the phone apps' new repository (2026-12-23)
+
+The owner asked whether the site was still up to date, then for these text fixes. The check read the live site,
+this repo, relay 0.3.0 and main, block/buzz-app from v1.0.14 to v1.0.22, and block/buzz-mobile's main (`ab1db81`).
+Nothing was run in the apps, so "Checked with Buzz 1.0.14" stays.
+
+- **Message search** (block/buzz-app#3900, in 1.0.21). Buzz now picks the service that sorts search results for
+  each community, and Builderlab answers only in communities its sign-in server covers, the ones Block hosts. So
+  the page is back to one exception, an agent Block hosts. 1.0.21 is from 2026-12-17 and people may still run an
+  older version, so the page and security.md also say what 1.0.9 to 1.0.19 can send. security.md adds that search
+  uses TypeSafe if you save your own key for it. Voice Jump isn't counted: while you're signed in, it can send
+  what you say through Builderlab to be transcribed, which is neither a message nor a file.
+- **Phone joins** (block/buzz-mobile#89, 2026-12-17). In builds from `mobile-v1.15.0-rc.24`, a private channel that
+  a phone created no longer stops later joins. The red box now leads with what every version does: it creates a
+  missing channel, and that person owns it. It names the failure for older phone apps only. Which App Store
+  version has the fix isn't known, and that pull request says a test on a real phone was still pending.
+- **Three repositories.** The phone apps moved from block/buzz to block/buzz-mobile on 2026-12-04
+  (block/buzz#9901). The story's sentence and its picture both say so.
+- **Android stays as it was.** The page says notifications don't work there yet. Whether Block has turned them on
+  can't be read from its repositories, so that needs a test on a phone.
 
 ## Agents working together, and `buzz-acp` from Block's code (2026-12-12)
 

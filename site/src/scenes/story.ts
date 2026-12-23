@@ -164,12 +164,14 @@ export function mountStory(section: HTMLElement): void {
           ["github.com/block/buzz", [
             ["crates/", "the relay and its tools, in Rust"],
             ["deploy/", "what you run on a server"],
-            ["mobile/", "the phone apps"],
           ]],
           ["github.com/block/buzz-app", [
             ["src/", "the Buzz app, in TypeScript"],
             ["src-tauri/", "its desktop shell, in Rust"],
             ["crates/", "agents, plugins and pairing"],
+          ]],
+          ["github.com/block/buzz-mobile", [
+            ["lib/", "the phone apps, in Dart"],
           ]],
         ])}</div>
         <div class="sg-term">

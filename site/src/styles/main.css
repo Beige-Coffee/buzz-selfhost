@@ -191,7 +191,7 @@ h3 { font-weight: 500; letter-spacing: -0.02em; }
 .rs-lbl text.d + text.d { fill: var(--ink-3); }
 
 /* file trees and the terminal, centred where the app was */
-.sg-tree, .sg-term { position: absolute; left: 220px; top: 110px; width: 560px; opacity: 0; transform: translateY(14px) scale(0.98); pointer-events: none; transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
+.sg-tree, .sg-term { position: absolute; left: 220px; top: 58px; width: 560px; opacity: 0; transform: translateY(14px) scale(0.98); pointer-events: none; transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
 .sg-tree { background: #fff; border: 1px solid var(--line-2); border-radius: 18px; box-shadow: 0 1px 1px rgb(24 20 14 / 4%), 0 18px 50px rgb(24 20 14 / 12%); padding: 8px 0 10px; }
 .tr-head { display: flex; align-items: center; gap: 10px; padding: 12px 22px 12px; border-bottom: 1px solid var(--line); font: 500 14px var(--mono); }
 .tr-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -264,7 +264,7 @@ h3 { font-weight: 500; letter-spacing: -0.02em; }
 .portrait .rs-mine .rs-cap { left: 70px; top: 602px; width: 240px; text-align: right; }
 .portrait .rs-cap b { font-size: 22px; }
 .portrait .rs-cap span { font-size: 13.5px; }
-.portrait :is(.sg-tree, .sg-term) { left: 30px; top: 190px; width: 580px; }
+.portrait :is(.sg-tree, .sg-term) { left: 30px; top: 111px; width: 580px; }
 .portrait .sg-term { top: 240px; }
 .portrait .sg-tree li { font-size: 16px; grid-template-columns: 18px 150px 1fr; }
 .portrait .sg-term pre { font-size: 15px; }

@@ -135,10 +135,14 @@ will manage my own key" keeps it off Block's servers. Signed in, Buzz
 once that identity belongs to a community Block hosts. The device's secure storage alone is not a
 backup: keep your own copy either way.
 
-While you're signed in to Builderlab, Buzz's message search can send your search words and up to 60
-matching messages, each cut to 700 characters, to Builderlab to sort them, private channels included
+From Buzz 1.0.21, message search in a community on your own server sends nothing to Builderlab, which
+now answers only in [the communities Block hosts](https://github.com/block/buzz-app/blob/3076796f4adab620be15e16cc26fdc59d057cb4c/src/features/federated-identity/built-in-server.json)
+([block/buzz-app#3900](https://github.com/block/buzz-app/pull/3900)). In Buzz 1.0.9 to 1.0.19, while
+you're signed in to Builderlab, it can send your search words and up to 60 matching messages, each
+cut to 700 characters, to Builderlab to sort them, private channels included
 ([message-rerank.ts](https://github.com/block/buzz-app/blob/142816e6e13647060f54836903824d2a7d9f8d1d/src/app/shell/message-rerank.ts)).
-A key that never signs in to Builderlab keeps search results off Block's servers.
+So update Buzz. If you save your own TypeSafe key for a community in Settings, Decisions API, search
+there sends the same text to TypeSafe.
 
 ## The host and its backups
 
